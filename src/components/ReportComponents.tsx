@@ -55,14 +55,16 @@ export const GradingSection: React.FC<GradingProps> = ({ data }) => {
   const gradeLetter = scores.overall_score > 0.75 ? 'A+' : scores.overall_score > 0.5 ? 'B' : 'C';
   const gradeColor = scores.overall_score > 0.75 ? 'text-emerald-500' : 'text-yellow-500';
 
+  const chartHeight = 320;
+
   return (
     <div className="bg-white rounded-2xl shadow-lg border border-slate-200 flex flex-col overflow-hidden min-h-[380px]">
-      <div className="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
-        <h3 className="text-lg font-bold text-slate-800">Feasibility Score</h3>
-        <span className={`text-lg font-bold ${gradeColor}`}>Grade: {gradeLetter}</span>
+      <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 shrink-0">
+        <h3 className="text-base sm:text-lg font-bold text-slate-800">Feasibility Score</h3>
+        <span className={`text-base sm:text-lg font-bold ${gradeColor}`}>Grade: {gradeLetter}</span>
       </div>
-      <div className="flex-1 min-h-[320px] p-4" style={{ height: 320 }}>
-        <ResponsiveContainer width="100%" height={320}>
+      <div className="p-3 sm:p-4 w-full shrink-0" style={{ height: chartHeight, minHeight: 240 }}>
+        <ResponsiveContainer width="100%" height="100%">
           <RadarChart cx="50%" cy="50%" outerRadius="70%" data={chartData}>
             <PolarGrid />
             <PolarAngleAxis dataKey="subject" />

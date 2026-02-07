@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Info, DollarSign, Activity, Settings, TrendingUp, ZoomIn, ZoomOut, Maximize, Download, RefreshCw } from 'lucide-react';
 
 /** Info button that explains what a Process Diagram is */
@@ -16,8 +17,8 @@ const ProcessDiagramInfoButton: React.FC = () => {
       </button>
       {open && (
         <>
-          <div className="fixed inset-0 z-40" aria-hidden onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-full mt-2 z-50 w-72 bg-slate-800 text-slate-100 text-xs p-4 rounded-lg shadow-xl border border-slate-600">
+          <div className="fixed inset-0 z-[100]" aria-hidden onClick={() => setOpen(false)} />
+          <div className="absolute left-0 bottom-full mb-2 z-[110] w-72 bg-slate-800 text-slate-100 text-xs p-4 rounded-lg shadow-xl border border-slate-600">
             <p className="font-bold text-cyan-200 mb-2">What is a Process Diagram?</p>
             <p className="leading-relaxed">
               A Process and Instrumentation Diagram (P&amp;ID) shows the flow of a pharmaceutical manufacturing process: feed tanks, reactors, separators, and crystallizers. Equipment tags (e.g. R-101, S-201) and control loops (temperature, pressure) follow engineering standards. This view is derived from your molecule and scale.
@@ -116,7 +117,11 @@ function formatSpec(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** Wrapper for equipment that handles Hover Cards and Cost Badges */
+const CARD_WIDTH = 256;
+const CARD_GAP = 8;
+const MIN_VIEWPORT_PAD = 8;
+
+/** Wrapper for equipment that handles Hover Cards and Cost Badges. Uses a portal for the hover card so it is never cut by the header or canvas. */
 const EquipmentNode: React.FC<{
   eq: { id: string; name: string; type?: string; temperature: number; pressure: number; flow_rate?: number; specs?: Record<string, any> };
   costData?: { cost_million_usd: number };
@@ -124,77 +129,113 @@ const EquipmentNode: React.FC<{
 }> = ({ eq, costData, children }) => {
   const specs = eq.specs || {};
   const hasSpecs = Object.keys(specs).length > 0;
-  return (
-    <div className="relative group flex flex-col items-center p-2 z-10 overflow-visible">
-      {/* Cost Badge */}
-      {costData != null && (
-        <div className="absolute -top-2 -right-2 z-30 bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-lg border border-emerald-400 flex items-center gap-0.5 transform transition-transform group-hover:scale-110">
-          <DollarSign size={8} />
-          {costData.cost_million_usd.toFixed(2)}M
+  const nodeRef = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState(false);
+  const [cardStyle, setCardStyle] = useState<React.CSSProperties>({});
+
+  useEffect(() => {
+    if (!hovered || !nodeRef.current || typeof document === 'undefined') return;
+    const el = nodeRef.current;
+    const rect = el.getBoundingClientRect();
+    const preferAbove = rect.top > 280;
+    const left = Math.max(MIN_VIEWPORT_PAD, Math.min(window.innerWidth - CARD_WIDTH - MIN_VIEWPORT_PAD, rect.left + rect.width / 2 - CARD_WIDTH / 2));
+    let top: number;
+    if (preferAbove) {
+      top = rect.top - CARD_GAP;
+      top = top - 320;
+      if (top < MIN_VIEWPORT_PAD) top = rect.bottom + CARD_GAP;
+    } else {
+      top = rect.bottom + CARD_GAP;
+    }
+    top = Math.max(MIN_VIEWPORT_PAD, Math.min(window.innerHeight - 340, top));
+    setCardStyle({ position: 'fixed', left, top, zIndex: 9999, width: CARD_WIDTH });
+  }, [hovered]);
+
+  const cardContent = (
+    <div className="bg-slate-900/95 backdrop-blur-md text-slate-100 p-3 rounded-lg shadow-2xl border border-slate-700 text-xs w-64 max-h-[80vh] overflow-y-auto">
+      <div className="flex justify-between items-start border-b border-slate-700 pb-2 mb-2">
+        <span className="font-bold text-white text-sm">{eq.name}</span>
+        <span className="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">{eq.id}</span>
+      </div>
+      {eq.type && (
+        <div className="mb-2">
+          <span className="text-[10px] text-slate-400 uppercase tracking-wider">Type</span>
+          <span className="block font-mono text-slate-200">{eq.type}</span>
         </div>
       )}
-
-      {/* The SVG Icon */}
-      <div className="transform transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-xl cursor-pointer">
-        {children}
-      </div>
-
-      {/* ID Label (Always visible below) */}
-      <div className="mt-2 px-2 py-0.5 bg-slate-100 border border-slate-300 rounded text-[9px] font-bold text-slate-700 shadow-sm font-mono tracking-tighter">
-        {eq.id}
-      </div>
-
-      {/* Hover Details Card - high z-index so it appears above other diagram elements */}
-      <div className="absolute opacity-0 translate-y-2 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-200 top-full mt-3 z-[200] pointer-events-none">
-        <div className="bg-slate-900/95 backdrop-blur-md text-slate-100 p-3 rounded-lg shadow-2xl border border-slate-700 text-xs w-64 max-h-[80vh] overflow-y-auto">
-          <div className="flex justify-between items-start border-b border-slate-700 pb-2 mb-2">
-            <span className="font-bold text-white text-sm">{eq.name}</span>
-            <span className="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">{eq.id}</span>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+        <div className="flex flex-col">
+          <span className="text-[10px] text-slate-400 uppercase tracking-wider">Temp</span>
+          <span className="font-mono text-amber-400 font-bold">{eq.temperature}°C</span>
+        </div>
+        <div className="flex flex-col">
+          <span className="text-[10px] text-slate-400 uppercase tracking-wider">Pressure</span>
+          <span className="font-mono text-cyan-400 font-bold">{eq.pressure} bar</span>
+        </div>
+        {eq.flow_rate != null && (
+          <div className="col-span-2 flex flex-col">
+            <span className="text-[10px] text-slate-400 uppercase tracking-wider">Flow rate</span>
+            <span className="font-mono text-slate-200">{eq.flow_rate} L/hr</span>
           </div>
-          {eq.type && (
-            <div className="mb-2">
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider">Type</span>
-              <span className="block font-mono text-slate-200">{eq.type}</span>
-            </div>
-          )}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-            <div className="flex flex-col">
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider">Temp</span>
-              <span className="font-mono text-amber-400 font-bold">{eq.temperature}°C</span>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider">Pressure</span>
-              <span className="font-mono text-cyan-400 font-bold">{eq.pressure} bar</span>
-            </div>
-            {eq.flow_rate != null && (
-              <div className="col-span-2 flex flex-col">
-                <span className="text-[10px] text-slate-400 uppercase tracking-wider">Flow rate</span>
-                <span className="font-mono text-slate-200">{eq.flow_rate} L/hr</span>
+        )}
+      </div>
+      {hasSpecs && (
+        <div className="mt-2 pt-2 border-t border-slate-700 space-y-1">
+          <span className="text-[10px] text-slate-400 uppercase tracking-wider">Specs</span>
+          {(['volume', 'material', 'type', 'residence_time', 'length', 'diameter'] as const).map((key) =>
+            specs[key] != null && specs[key] !== '' ? (
+              <div key={key} className="flex justify-between gap-2">
+                <span className="text-slate-400 capitalize">{key.replace('_', ' ')}</span>
+                <span className="font-mono text-slate-200 text-right">{formatSpec(specs[key])}</span>
               </div>
-            )}
-          </div>
-          {hasSpecs && (
-            <div className="mt-2 pt-2 border-t border-slate-700 space-y-1">
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider">Specs</span>
-              {(['volume', 'material', 'type', 'residence_time', 'length', 'diameter'] as const).map((key) =>
-                specs[key] != null && specs[key] !== '' ? (
-                  <div key={key} className="flex justify-between gap-2">
-                    <span className="text-slate-400 capitalize">{key.replace('_', ' ')}</span>
-                    <span className="font-mono text-slate-200 text-right">{formatSpec(specs[key])}</span>
-                  </div>
-                ) : null
-              )}
-            </div>
-          )}
-          {costData != null && (
-            <div className="mt-2 pt-2 border-t border-slate-800 flex justify-between items-center">
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider">Est. Cost</span>
-              <span className="font-mono text-emerald-400 font-bold">${costData.cost_million_usd.toFixed(2)}M</span>
-            </div>
+            ) : null
           )}
         </div>
-      </div>
+      )}
+      {costData != null && (
+        <div className="mt-2 pt-2 border-t border-slate-800 flex justify-between items-center">
+          <span className="text-[10px] text-slate-400 uppercase tracking-wider">Est. Cost</span>
+          <span className="font-mono text-emerald-400 font-bold">${costData.cost_million_usd.toFixed(2)}M</span>
+        </div>
+      )}
     </div>
+  );
+
+  return (
+    <>
+      <div
+        ref={nodeRef}
+        className="relative group flex flex-col items-center p-2 z-10 overflow-visible"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
+        {/* The SVG Icon - no overlapping badge */}
+        <div className="transform transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-xl cursor-pointer">
+          {children}
+        </div>
+
+        {/* ID Label (Always visible below) */}
+        <div className="mt-2 px-2 py-0.5 bg-slate-100 border border-slate-300 rounded text-[9px] font-bold text-slate-700 shadow-sm font-mono tracking-tighter">
+          {eq.id}
+        </div>
+
+        {/* Cost Badge - below ID label so it never overlaps icon or name */}
+        {costData != null && (
+          <div className="mt-1 bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md border border-emerald-400 flex items-center gap-0.5 w-fit">
+            <DollarSign size={8} />
+            {costData.cost_million_usd.toFixed(2)}M
+          </div>
+        )}
+      </div>
+
+      {hovered && typeof document !== 'undefined' &&
+        createPortal(
+          <div style={cardStyle} className="animate-in fade-in duration-150" role="tooltip">
+            {cardContent}
+          </div>,
+          document.body
+        )}
+    </>
   );
 };
 
@@ -380,39 +421,40 @@ export const ProfessionalPID: React.FC<ProfessionalPIDProps> = ({ pidData, teaDa
       <style>{flowAnimationStyles}</style>
       
       {/* Header Toolbar - matches site section title style */}
-      <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between z-20">
-        <div className="flex items-center gap-3">
-          <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600">
-            <Settings size={18} />
+      <div className="px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 z-20">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600 shrink-0">
+            <Settings size={16} className="sm:w-[18px] sm:h-[18px]" />
           </span>
-          <div className="relative">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-slate-800">Process Diagram</h2>
+          <div className="relative min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base sm:text-lg font-bold text-slate-800">Process Diagram</h2>
               <ProcessDiagramInfoButton />
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-500 font-mono mt-0.5">
+            <div className="flex items-center gap-2 text-[10px] sm:text-xs text-slate-500 font-mono mt-0.5 flex-wrap">
               <span className="bg-slate-200/80 px-1.5 py-0.5 rounded">ID: {displayDrugName.substring(0,8).toUpperCase()}</span>
               {teaData ? <span className="text-teal-600 font-bold flex items-center gap-1"><DollarSign size={8}/> ECO-OPTIMIZED</span> : <span>STD-PROCESS</span>}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <div className="flex items-center bg-slate-100 rounded-lg p-1">
-            <button onClick={() => setZoom(Math.max(50, zoom - 10))} className="p-1.5 hover:bg-white rounded shadow-sm text-slate-600 transition"><ZoomOut size={14} /></button>
-            <span className="text-[10px] font-bold w-10 text-center text-slate-700">{zoom}%</span>
-            <button onClick={() => setZoom(Math.min(150, zoom + 10))} className="p-1.5 hover:bg-white rounded shadow-sm text-slate-600 transition"><ZoomIn size={14} /></button>
+            <button type="button" onClick={() => setZoom(Math.max(50, zoom - 10))} className="p-1.5 hover:bg-white rounded shadow-sm text-slate-600 transition touch-target min-h-[36px]"><ZoomOut size={14} /></button>
+            <span className="text-[10px] font-bold w-8 sm:w-10 text-center text-slate-700">{zoom}%</span>
+            <button type="button" onClick={() => setZoom(Math.min(150, zoom + 10))} className="p-1.5 hover:bg-white rounded shadow-sm text-slate-600 transition touch-target min-h-[36px]"><ZoomIn size={14} /></button>
           </div>
           
           <button 
+            type="button"
             onClick={() => setShowTea(!showTea)}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition border ${showTea ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-white border-slate-200 text-slate-600'}`}
+            className={`flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-bold transition border touch-target min-h-[36px] ${showTea ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-white border-slate-200 text-slate-600'}`}
           >
             <Activity size={14} />
-            {showTea ? 'Hide Economics' : 'Show Economics'}
+            <span className="hidden sm:inline">{showTea ? 'Hide Economics' : 'Show Economics'}</span>
           </button>
 
-          <button onClick={handleDownload} className="p-2 text-slate-500 hover:text-slate-800 transition" title="Print/Download">
+          <button type="button" onClick={handleDownload} className="p-2 text-slate-500 hover:text-slate-800 transition touch-target min-h-[36px]" title="Print/Download">
             <Download size={16} />
           </button>
         </div>
@@ -452,7 +494,7 @@ export const ProfessionalPID: React.FC<ProfessionalPIDProps> = ({ pidData, teaDa
 
         {/* Diagram Content - overflow-visible so hover info boxes are not clipped */}
         <div 
-          className="min-w-full min-h-full flex items-center justify-center p-10 overflow-visible"
+          className="min-w-full min-h-full flex items-center justify-center p-4 sm:p-6 md:p-10 overflow-visible"
           style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'center center' }}
         >
           <div className="flex items-center gap-0 overflow-visible">
@@ -541,8 +583,8 @@ export const ProfessionalPID: React.FC<ProfessionalPIDProps> = ({ pidData, teaDa
           </div>
         </div>
 
-        {/* Legend Footer */}
-        <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur border border-slate-200 p-2 rounded-lg text-[9px] text-slate-500 flex gap-4 shadow-sm">
+        {/* Legend Footer - high z-index so it stays on top and doesn't get overlapped */}
+        <div className="absolute bottom-4 left-4 z-50 bg-white border border-slate-200 p-2.5 rounded-lg text-[9px] text-slate-500 flex gap-4 shadow-md">
           <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-red-500"></div> Temp</div>
           <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-cyan-600"></div> Pressure</div>
           <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-cyan-500"></div> Flow</div>

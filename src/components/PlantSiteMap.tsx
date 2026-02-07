@@ -180,27 +180,27 @@ export const PlantSiteMap: React.FC<PlantSiteMapProps> = ({
   return (
     <div className="w-full space-y-4">
       <div className="flex items-center gap-3">
-        <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600">
+        <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600 shrink-0">
           <i className="fas fa-map-marker-alt text-sm"></i>
         </span>
-        <h2 className="text-lg font-bold text-slate-800">Recommended plant locations{titleSuffix}</h2>
+        <h2 className="text-base sm:text-lg font-bold text-slate-800 truncate">Recommended plant locations{titleSuffix}</h2>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 min-h-[360px] relative">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+        <div className="lg:col-span-2 rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 min-h-[280px] sm:min-h-[360px] relative">
           {scriptError ? (
-            <div className="h-full min-h-[360px] flex flex-col items-center justify-center p-8 text-center">
-              <i className="fas fa-exclamation-triangle text-4xl text-amber-500 mb-4"></i>
-              <p className="font-medium text-slate-600 mb-1">Map could not be loaded</p>
-              <p className="text-sm text-slate-500">{scriptError}</p>
+            <div className="h-full min-h-[280px] sm:min-h-[360px] flex flex-col items-center justify-center p-6 sm:p-8 text-center">
+              <i className="fas fa-exclamation-triangle text-3xl sm:text-4xl text-amber-500 mb-4"></i>
+              <p className="font-medium text-slate-600 mb-1 text-sm sm:text-base">Map could not be loaded</p>
+              <p className="text-xs sm:text-sm text-slate-500">{scriptError}</p>
             </div>
           ) : (
-            <div ref={mapRef} className="w-full h-[360px]" />
+            <div ref={mapRef} className="w-full h-[280px] sm:h-[360px]" />
           )}
         </div>
 
         {/* Site list + selected detail (India only) */}
-        <div className="space-y-3 max-h-[420px] overflow-y-auto">
+        <div className="space-y-3 max-h-[320px] sm:max-h-[420px] overflow-y-auto overflow-x-auto-touch">
           {indiaSites.map((site, i) => (
             <button
               key={`${site.name}-${site.lat}-${site.lng}`}
@@ -231,7 +231,7 @@ export const PlantSiteMap: React.FC<PlantSiteMapProps> = ({
 
       {/* Selected site detail */}
       {selectedSite && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
           <h3 className="font-bold text-slate-800 mb-2">{selectedSite.name}</h3>
           <p className="text-sm text-slate-500 mb-4">{selectedSite.city}, {selectedSite.country}</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">

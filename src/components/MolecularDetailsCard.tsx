@@ -62,8 +62,8 @@ export const MolecularDetailsCard: React.FC<MolecularDetailsCardProps> = ({
   const viewerHeight = compact ? 255 : 390; /* 340*(3/4) ≈ 255, 520*(3/4) = 390 */
 
   return (
-    <div className={`w-full rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden flex flex-col ${compact ? 'min-h-[360px] h-full' : ''}`}>
-      <div className={`px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-3 ${compact ? 'px-4 py-3' : ''}`}>
+    <div className={`w-full min-w-0 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden flex flex-col ${compact ? 'min-h-[320px] sm:min-h-[360px] h-full' : ''}`}>
+      <div className={`px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-3 ${compact ? 'px-4 py-3' : ''}`}>
         <span className={`rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600 ${compact ? 'w-6 h-6' : 'w-8 h-8'}`}>
           <i className={`fas fa-atom ${compact ? 'text-xs' : 'text-sm'}`}></i>
         </span>

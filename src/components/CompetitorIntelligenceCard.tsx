@@ -39,18 +39,18 @@ export const CompetitorIntelligenceCard: React.FC<CompetitorIntelligenceProps> =
   const diffPercent = marketPrice > 0 ? ((diff / marketPrice) * 100).toFixed(1) : '0';
 
   return (
-    <div className="w-full rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden">
-      <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-3">
-        <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600">
+    <div className="w-full rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden">
+      <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-3">
+        <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600 shrink-0">
           <TrendingDown size={18} />
         </span>
-        <div>
-          <h2 className="text-lg font-bold text-slate-800">Competitor Intelligence — War Room</h2>
+        <div className="min-w-0">
+          <h2 className="text-base sm:text-lg font-bold text-slate-800">Competitor Intelligence — War Room</h2>
           <p className="text-slate-500 text-xs mt-0.5">Your cost vs. market price (e.g. Cipla, Dr. Reddy&apos;s)</p>
         </div>
       </div>
-      <div className="p-6 space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+      <div className="p-4 sm:p-6 space-y-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Your cost (TEA)</p>
             <p className="text-2xl font-bold text-slate-800 mt-1">${costPerKgUsd.toFixed(2)}/kg</p>

@@ -15,11 +15,17 @@ interface SidebarProps {
   onToggle?: (isMinimized: boolean) => void;
   onLogoutClick?: () => void;
   initialMinimized?: boolean;
+  /** On mobile: when true, drawer is visible. Used for overlay/drawer behavior. */
+  mobileOpen?: boolean;
+  /** Call when mobile drawer should close (e.g. overlay click, or after selecting item). */
+  onMobileClose?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNewChat, onToggle, onLogoutClick, initialMinimized = true }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNewChat, onToggle, onLogoutClick, initialMinimized = true, mobileOpen = false, onMobileClose }) => {
   const [isMinimized, setIsMinimized] = useState(initialMinimized);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  const showExpanded = !isMinimized || !!mobileOpen;
 
   const toggleMinimize = () => {
     const newState = !isMinimized;
@@ -27,37 +33,73 @@ export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNe
     onToggle?.(newState);
   };
 
+  const handleNewChat = () => {
+    onNewChat();
+    onMobileClose?.();
+  };
+
+  const handleSelectHistory = (item: HistoryItem) => {
+    onSelectHistory(item);
+    onMobileClose?.();
+  };
+
   return (
-    <aside className={`${isMinimized ? 'w-16' : 'w-80'} bg-slate-50 text-slate-800 flex flex-col h-screen fixed left-0 top-0 z-50 border-r border-slate-200 shadow-lg transition-all duration-300 ease-in-out`}>
+    <>
+      {/* Mobile overlay: tap to close drawer */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          aria-hidden
+          onClick={onMobileClose}
+        />
+      )}
+      <aside
+        className={`
+          fixed left-0 top-0 z-50 h-screen flex flex-col bg-slate-50 text-slate-800 border-r border-slate-200 shadow-lg
+          transition-all duration-300 ease-in-out
+          w-80 max-w-[85vw] transform ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
+          md:translate-x-0 md:max-w-none ${isMinimized ? 'md:w-16' : 'md:w-80'}
+        `}
+      >
       {/* Header */}
-      <div className={`${isMinimized ? 'p-3' : 'p-5'} border-b border-slate-200 relative bg-white`}>
-        {!isMinimized ? (
+      <div className={`${showExpanded ? 'p-5' : 'p-3'} border-b border-slate-200 relative bg-white`}>
+        {showExpanded ? (
           <div className="flex items-center justify-between">
-            <div onClick={onNewChat} className="cursor-pointer group">
+            <div onClick={handleNewChat} className="cursor-pointer group">
               <h1 className="text-2xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 via-teal-500 to-cyan-600 group-hover:from-cyan-400 group-hover:via-teal-400 group-hover:to-cyan-500 transition-all">
                 PharmAI
               </h1>
               <p className="text-[10px] text-slate-500 mt-0.5 uppercase tracking-wider font-medium">Intelligence Platform</p>
             </div>
-            <button
-              onClick={toggleMinimize}
-              className="w-7 h-7 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-lg transition-all border border-slate-200 hover:border-cyan-300 hover:shadow-md hover:shadow-cyan-500/10 group"
-              title="Minimize sidebar"
-            >
-              <i className="fas fa-chevron-left text-slate-500 group-hover:text-cyan-600 text-[10px] transition-colors"></i>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onMobileClose}
+                className="md:hidden w-10 h-10 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 touch-target"
+                aria-label="Close menu"
+              >
+                <i className="fas fa-times text-slate-600"></i>
+              </button>
+              <button
+                onClick={toggleMinimize}
+                className="hidden md:flex w-7 h-7 items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-lg transition-all border border-slate-200 hover:border-cyan-300 hover:shadow-md hover:shadow-cyan-500/10 group"
+                title="Minimize sidebar"
+              >
+                <i className="fas fa-chevron-left text-slate-500 group-hover:text-cyan-600 text-[10px] transition-colors"></i>
+              </button>
+            </div>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3">
             <div 
-              onClick={onNewChat}
-              className="w-10 h-10 flex items-center justify-center bg-gradient-to-br from-cyan-500 to-teal-600 rounded-xl cursor-pointer hover:from-cyan-400 hover:to-teal-500 transition-all shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30 hover:scale-105"
+              onClick={handleNewChat}
+              className="w-10 h-10 flex items-center justify-center bg-gradient-to-br from-cyan-500 to-teal-600 rounded-xl cursor-pointer hover:from-cyan-400 hover:to-teal-500 transition-all shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30 hover:scale-105 touch-target"
             >
               <i className="fas fa-dna text-white text-lg"></i>
             </div>
             <button
               onClick={toggleMinimize}
-              className="w-7 h-7 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-lg transition-all border border-slate-200 hover:border-cyan-300 hover:shadow-md hover:shadow-cyan-500/10 group"
+              className="hidden md:flex w-7 h-7 items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-lg transition-all border border-slate-200 hover:border-cyan-300 hover:shadow-md hover:shadow-cyan-500/10 group"
               title="Expand sidebar"
             >
               <i className="fas fa-chevron-right text-slate-500 group-hover:text-cyan-600 text-[10px] transition-colors"></i>
@@ -67,19 +109,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNe
       </div>
 
       {/* New Chat Button */}
-      <div className={`${isMinimized ? 'p-3' : 'p-4'}`}>
-        {!isMinimized ? (
+      <div className={`${showExpanded ? 'p-4' : 'p-3'}`}>
+        {showExpanded ? (
           <button 
-            onClick={onNewChat}
-            className="w-full flex items-center justify-center gap-2.5 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white py-3 rounded-xl transition-all shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/40 font-semibold text-sm hover:scale-[1.02] active:scale-[0.98]"
+            onClick={handleNewChat}
+            className="w-full flex items-center justify-center gap-2.5 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white py-3 rounded-xl transition-all shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/40 font-semibold text-sm hover:scale-[1.02] active:scale-[0.98] touch-target min-h-[44px]"
           >
             <i className="fas fa-plus-circle"></i> 
             <span>New Analysis</span>
           </button>
         ) : (
           <button 
-            onClick={onNewChat}
-            className="w-full flex items-center justify-center bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white py-3 rounded-xl transition-all shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/40 hover:scale-105 active:scale-95"
+            onClick={handleNewChat}
+            className="w-full flex items-center justify-center bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white py-3 rounded-xl transition-all shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/40 hover:scale-105 active:scale-95 touch-target min-h-[44px]"
             title="New Analysis"
           >
             <i className="fas fa-plus-circle text-lg"></i>
@@ -89,7 +131,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNe
 
       {/* History List */}
       <div className="flex-1 overflow-y-auto custom-scrollbar">
-        {!isMinimized && (
+        {showExpanded && (
           <div className="px-4 pt-2 pb-3">
             <div className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2 px-2 flex items-center gap-2">
               <i className="fas fa-clock-rotate-left text-[10px]"></i>
@@ -99,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNe
         )}
         
         {history.length === 0 ? (
-          !isMinimized && (
+          showExpanded && (
             <div className="text-center py-12 px-4">
               <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-slate-200 flex items-center justify-center">
                 <i className="fas fa-inbox text-slate-500 text-xl"></i>
@@ -109,15 +151,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNe
             </div>
           )
         ) : (
-          <div className={`space-y-1.5 ${isMinimized ? 'px-2' : 'px-3'}`}>
+          <div className={`space-y-1.5 ${showExpanded ? 'px-3' : 'px-2'}`}>
             {history.map((item, index) => (
               <button
                 key={item.id}
-                onClick={() => onSelectHistory(item)}
-                className={`w-full ${isMinimized ? 'flex items-center justify-center p-2.5' : 'text-left p-3'} rounded-lg hover:bg-slate-100 active:bg-slate-200 transition-all group border border-transparent hover:border-slate-200 relative overflow-hidden`}
-                title={isMinimized ? item.query : undefined}
+                onClick={() => handleSelectHistory(item)}
+                className={`w-full ${showExpanded ? 'text-left p-3' : 'flex items-center justify-center p-2.5'} rounded-lg hover:bg-slate-100 active:bg-slate-200 transition-all group border border-transparent hover:border-slate-200 relative overflow-hidden touch-target min-h-[44px]`}
+                title={!showExpanded ? item.query : undefined}
               >
-                {isMinimized ? (
+                {!showExpanded ? (
                   <div className="relative">
                     <div className="w-8 h-8 rounded-lg bg-slate-200 group-hover:bg-cyan-50 flex items-center justify-center transition-all">
                       <i className="fas fa-file-lines text-slate-500 group-hover:text-cyan-600 text-sm transition-colors"></i>
@@ -151,8 +193,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNe
       </div>
 
       {/* User Footer — click opens menu with Log out option */}
-<div className={`${isMinimized ? 'p-3' : 'p-4'} border-t border-slate-200 bg-white relative`}>
-        {!isMinimized ? (
+<div className={`${showExpanded ? 'p-4' : 'p-3'} border-t border-slate-200 bg-white relative`}>
+        {showExpanded ? (
           <>
             <button
               type="button"
@@ -223,5 +265,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNe
         )}
       </div>
     </aside>
+    </>
   );
 };

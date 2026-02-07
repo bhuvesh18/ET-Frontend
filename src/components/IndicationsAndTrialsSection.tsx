@@ -76,8 +76,8 @@ export const IndicationsAndTrialsSection: React.FC<IndicationsAndTrialsSectionPr
 
   return (
     <div className="w-full space-y-6">
-      <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-3">
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-3">
           <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600">
             <i className="fas fa-stethoscope text-sm"></i>
           </span>

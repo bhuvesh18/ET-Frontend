@@ -129,40 +129,40 @@ export const MarketAndEximCharts: React.FC<MarketAndEximChartsProps> = ({
   const titleSuffix = drugName?.trim() ? ` · ${drugName}` : '';
 
   return (
-    <div className="w-full space-y-8">
+    <div className="w-full space-y-6 md:space-y-8">
       {/* Section title - matches site UI */}
       <div className="flex items-center gap-3">
-        <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600">
+        <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600 shrink-0">
           <i className="fas fa-chart-line text-sm"></i>
         </span>
-        <h2 className="text-lg font-bold text-slate-800">Sales &amp; Market Trend{titleSuffix}</h2>
+        <h2 className="text-base sm:text-lg font-bold text-slate-800 truncate">Sales &amp; Market Trend{titleSuffix}</h2>
       </div>
 
       {/* --- Market (IQVIA) --- */}
       {hasMarket && (
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50">
+        <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+          <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50">
             <h3 className="text-base font-bold text-slate-800">Market size &amp; estimated sales</h3>
             <p className="text-xs text-slate-500 mt-0.5">IQVIA-style market insights (TAM, CAGR, regional split)</p>
           </div>
-          <div className="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
             {/* KPI cards */}
-            <div className="lg:col-span-3 flex flex-wrap gap-4">
-              <div className="bg-cyan-50 rounded-xl px-5 py-4 border border-cyan-100 min-w-[140px]">
+            <div className="lg:col-span-3 flex flex-wrap gap-3 sm:gap-4">
+              <div className="bg-cyan-50 rounded-xl px-4 sm:px-5 py-3 sm:py-4 border border-cyan-100 min-w-0 flex-1 sm:flex-none sm:min-w-[140px]">
                 <p className="text-xs font-semibold text-cyan-700 uppercase tracking-wider">Market size (TAM)</p>
                 <p className="text-2xl font-bold text-slate-800 mt-1">
                   ${marketData!.estimated_market_size_billion_usd ?? 0}B
                   <span className="text-sm font-normal text-slate-500 ml-1">USD</span>
                 </p>
               </div>
-              <div className="bg-teal-50 rounded-xl px-5 py-4 border border-teal-100 min-w-[140px]">
+              <div className="bg-teal-50 rounded-xl px-4 sm:px-5 py-3 sm:py-4 border border-teal-100 min-w-0 flex-1 sm:flex-none sm:min-w-[140px]">
                 <p className="text-xs font-semibold text-teal-700 uppercase tracking-wider">CAGR</p>
                 <p className="text-2xl font-bold text-slate-800 mt-1">
                   {(marketData!.cagr_percent ?? (marketData!.cagr ?? 0) * 100).toFixed(1)}%
                   <span className="text-sm font-normal text-slate-500 ml-1">p.a.</span>
                 </p>
               </div>
-              <div className="bg-slate-50 rounded-xl px-5 py-4 border border-slate-100 min-w-[140px]">
+              <div className="bg-slate-50 rounded-xl px-4 sm:px-5 py-3 sm:py-4 border border-slate-100 min-w-0 flex-1 sm:flex-none sm:min-w-[140px]">
                 <p className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Demand score</p>
                 <p className="text-2xl font-bold text-slate-800 mt-1">
                   {((marketData!.market_demand_score ?? 0) * 100).toFixed(0)}
