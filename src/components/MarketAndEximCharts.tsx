@@ -7,6 +7,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  DefaultTooltipContent,
   ResponsiveContainer,
   BarChart,
   Bar,
@@ -17,6 +18,19 @@ import {
   Pie,
   Cell,
 } from 'recharts';
+import type { TooltipContentProps } from 'recharts';
+
+/** Prevents tooltip from overlapping Y-axis on narrow viewports (e.g. mobile) */
+function MarketTrendTooltipContent(props: TooltipContentProps<number, string>) {
+  const { coordinate } = props;
+  const minLeft = 56;
+  const pushRight = coordinate?.x != null && coordinate.x < minLeft ? minLeft - coordinate.x : 0;
+  return (
+    <div style={{ marginLeft: pushRight }}>
+      <DefaultTooltipContent {...props} />
+    </div>
+  );
+}
 
 /** Market data from IQVIA agent: trend, regional breakdown, CAGR, technical details */
 export interface MarketData {
@@ -146,23 +160,23 @@ export const MarketAndEximCharts: React.FC<MarketAndEximChartsProps> = ({
             <p className="text-xs text-slate-500 mt-0.5">IQVIA-style market insights (TAM, CAGR, regional split)</p>
           </div>
           <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-            {/* KPI cards */}
+            {/* KPI cards — min-w-0 + overflow-visible so labels (e.g. USD) don't get cut off on mobile */}
             <div className="lg:col-span-3 flex flex-wrap gap-3 sm:gap-4">
-              <div className="bg-cyan-50 rounded-xl px-4 sm:px-5 py-3 sm:py-4 border border-cyan-100 min-w-0 flex-1 sm:flex-none sm:min-w-[140px]">
+              <div className="bg-cyan-50 rounded-xl px-4 sm:px-5 py-3 sm:py-4 border border-cyan-100 min-w-0 flex-1 sm:flex-none sm:min-w-[140px] overflow-visible">
                 <p className="text-xs font-semibold text-cyan-700 uppercase tracking-wider">Market size (TAM)</p>
-                <p className="text-2xl font-bold text-slate-800 mt-1">
+                <p className="text-2xl font-bold text-slate-800 mt-1 break-words">
                   ${marketData!.estimated_market_size_billion_usd ?? 0}B
-                  <span className="text-sm font-normal text-slate-500 ml-1">USD</span>
+                  <span className="text-sm font-normal text-slate-500 ml-1 whitespace-nowrap">USD</span>
                 </p>
               </div>
-              <div className="bg-teal-50 rounded-xl px-4 sm:px-5 py-3 sm:py-4 border border-teal-100 min-w-0 flex-1 sm:flex-none sm:min-w-[140px]">
+              <div className="bg-teal-50 rounded-xl px-4 sm:px-5 py-3 sm:py-4 border border-teal-100 min-w-0 flex-1 sm:flex-none sm:min-w-[140px] overflow-visible">
                 <p className="text-xs font-semibold text-teal-700 uppercase tracking-wider">CAGR</p>
                 <p className="text-2xl font-bold text-slate-800 mt-1">
                   {(marketData!.cagr_percent ?? (marketData!.cagr ?? 0) * 100).toFixed(1)}%
                   <span className="text-sm font-normal text-slate-500 ml-1">p.a.</span>
                 </p>
               </div>
-              <div className="bg-slate-50 rounded-xl px-4 sm:px-5 py-3 sm:py-4 border border-slate-100 min-w-0 flex-1 sm:flex-none sm:min-w-[140px]">
+              <div className="bg-slate-50 rounded-xl px-4 sm:px-5 py-3 sm:py-4 border border-slate-100 min-w-0 flex-1 sm:flex-none sm:min-w-[140px] overflow-visible">
                 <p className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Demand score</p>
                 <p className="text-2xl font-bold text-slate-800 mt-1">
                   {((marketData!.market_demand_score ?? 0) * 100).toFixed(0)}
@@ -173,11 +187,14 @@ export const MarketAndEximCharts: React.FC<MarketAndEximChartsProps> = ({
 
             {/* Market trend / estimated sales over time */}
             {marketData!.market_trend && marketData!.market_trend.length > 0 && (
-              <div className="lg:col-span-2">
+              <div className="lg:col-span-2 min-w-0">
                 <p className="text-sm font-medium text-slate-600 mb-2">Market trend &amp; estimated sales</p>
-                <div className="h-[260px]">
+                <div className="h-[260px] w-full min-w-0">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={marketData!.market_trend} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <AreaChart
+                      data={marketData!.market_trend}
+                      margin={{ top: 8, right: 8, left: 48, bottom: 0 }}
+                    >
                       <defs>
                         <linearGradient id="marketGrad" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="0%" stopColor={CHART_COLORS.primary} stopOpacity={0.35} />
@@ -186,8 +203,13 @@ export const MarketAndEximCharts: React.FC<MarketAndEximChartsProps> = ({
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                       <XAxis dataKey="year" tick={{ fontSize: 11 }} stroke="#64748b" />
-                      <YAxis tick={{ fontSize: 11 }} stroke="#64748b" tickFormatter={(v) => `$${v}B`} />
-                      <Tooltip formatter={(v: number) => [`$${v} B USD`, 'Market size']} labelFormatter={(l) => `Year ${l}`} />
+                      <YAxis tick={{ fontSize: 11 }} stroke="#64748b" tickFormatter={(v) => `$${v}B`} width={40} />
+                      <Tooltip
+                        content={<MarketTrendTooltipContent />}
+                        formatter={(v: number) => [`$${v} B USD`, 'Market size']}
+                        labelFormatter={(l) => `Year ${l}`}
+                        wrapperStyle={{ maxWidth: '85%' }}
+                      />
                       <Area type="monotone" dataKey="market_size_billion_usd" name="Market size (B USD)" stroke={CHART_COLORS.primary} fill="url(#marketGrad)" strokeWidth={2} />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -291,7 +313,7 @@ export const MarketAndEximCharts: React.FC<MarketAndEximChartsProps> = ({
                 <p className="text-sm font-medium text-slate-600 mb-2">Import vs export index (base 100)</p>
                 <div className="h-[260px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={eximData!.trade_trend} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <LineChart data={eximData!.trade_trend} margin={{ top: 8, right: 8, left: 48, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                       <XAxis dataKey="year" tick={{ fontSize: 11 }} stroke="#64748b" />
                       <YAxis tick={{ fontSize: 11 }} stroke="#64748b" />
@@ -311,7 +333,7 @@ export const MarketAndEximCharts: React.FC<MarketAndEximChartsProps> = ({
                 <p className="text-sm font-medium text-slate-600 mb-2">Trade value (B USD)</p>
                 <div className="h-[260px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={eximData!.trade_trend} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <BarChart data={eximData!.trade_trend} margin={{ top: 8, right: 8, left: 48, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                       <XAxis dataKey="year" tick={{ fontSize: 10 }} />
                       <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `$${v}`} />

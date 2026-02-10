@@ -364,9 +364,9 @@ export const Dashboard: React.FC = () => {
                   )}
                   <div className="flex-1 min-h-0 flex flex-col">
                     <SymptomsDiseaseSideEffectsSummary
-                      symptoms={result.query_context?.symptoms ?? undefined}
-                      disease={result.query_context?.disease ?? undefined}
-                      sideEffects={result.query_context?.side_effects ?? undefined}
+                      symptoms={result.query_context?.symptoms?.length ? result.query_context.symptoms : (result.clinical_trials_data?.extracted_insights?.symptoms ?? undefined)}
+                      disease={result.query_context?.disease ?? (result.clinical_trials_data?.extracted_insights?.diseases?.[0] ?? undefined)}
+                      sideEffects={result.query_context?.side_effects?.length ? result.query_context.side_effects : (result.clinical_trials_data?.extracted_insights?.side_effects ?? undefined)}
                       vertical
                     />
                   </div>
@@ -427,25 +427,6 @@ export const Dashboard: React.FC = () => {
                   grading={result.grading}
                 />
               </div>
-
-              {/* Groq fallback notice — only Query understanding, Clinical trials insights, Molecular details */}
-              {(() => {
-                const FALLBACK_DISPLAY_OPS: Record<string, string> = {
-                  query_understanding: 'Query understanding',
-                  clinical_trials_insights: 'Clinical trials insights',
-                  molecular_details: 'Molecular details',
-                };
-                const used = (result.llm_fallback_used || []).filter((op: string) => FALLBACK_DISPLAY_OPS[op]);
-                if (used.length === 0) return null;
-                return (
-                  <div className="flex items-center gap-2 px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-sm">
-                    <i className="fas fa-info-circle text-amber-600"></i>
-                    <span>
-                      <strong>Groq</strong> was used as fallback for: {used.map((op: string) => FALLBACK_DISPLAY_OPS[op]).join(', ')}
-                    </span>
-                  </div>
-                );
-              })()}
 
             </div>
           )}

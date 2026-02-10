@@ -3,18 +3,19 @@ import { createPortal } from 'react-dom';
 import html2canvas from 'html2canvas';
 import { Info, DollarSign, Activity, Settings, TrendingUp, ZoomIn, ZoomOut, Maximize, Download, RefreshCw } from 'lucide-react';
 
-/** Info button that explains what a Process Diagram is */
+/** Info button that explains what a Process Diagram is — always visible, never shrinks */
 const ProcessDiagramInfoButton: React.FC = () => {
   const [open, setOpen] = useState(false);
   return (
-    <div className="relative inline-block">
+    <div className="relative inline-block shrink-0">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-6 h-6 rounded-full bg-slate-200 hover:bg-cyan-100 text-slate-500 hover:text-cyan-600 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+        className="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-cyan-100 hover:bg-cyan-200 text-cyan-600 hover:text-cyan-700 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/50 touch-target border border-cyan-200/60"
         aria-label="What is a Process Diagram?"
+        title="What is a Process Diagram?"
       >
-        <Info size={14} />
+        <Info size={18} className="sm:w-4 sm:h-4" />
       </button>
       {open && (
         <>
@@ -458,9 +459,9 @@ export const ProfessionalPID: React.FC<ProfessionalPIDProps> = ({ pidData, teaDa
           <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600 shrink-0">
             <Settings size={16} className="sm:w-[18px] sm:h-[18px]" />
           </span>
-          <div className="relative min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base sm:text-lg font-bold text-slate-800">Process Diagram</h2>
+          <div className="relative min-w-0 flex-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-slate-800 truncate min-w-0">Process Diagram</h2>
               <ProcessDiagramInfoButton />
             </div>
             <div className="flex items-center gap-2 text-[10px] sm:text-xs text-slate-500 font-mono mt-0.5 flex-wrap">
@@ -516,10 +517,19 @@ export const ProfessionalPID: React.FC<ProfessionalPIDProps> = ({ pidData, teaDa
                 <span className="text-[10px] text-slate-500 font-bold uppercase">Unit Cost</span>
                 <span className="text-sm font-mono font-bold text-emerald-600">${teaData.cost_per_kg_usd?.toFixed(2) ?? '0.00'}/kg</span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-1.5 mt-1 overflow-hidden">
-                <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${Math.min((teaData.internal_rate_of_return ?? 0) > 1 ? (teaData.internal_rate_of_return ?? 0) : (teaData.internal_rate_of_return ?? 0) * 100, 100)}%` }}></div>
-              </div>
-              <div className="text-[9px] text-center text-slate-400">IRR: {formatIRR(teaData.internal_rate_of_return)}</div>
+              {(() => {
+                const irr = teaData.internal_rate_of_return;
+                const pct = irr != null && !Number.isNaN(irr) ? (irr > 1 ? irr : irr * 100) : 0;
+                if (pct >= 99.5) return null;
+                return (
+                  <>
+                    <div className="w-full bg-slate-100 rounded-full h-1.5 mt-1 overflow-hidden">
+                      <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${Math.min(pct, 100)}%` }}></div>
+                    </div>
+                    <div className="text-[9px] text-center text-slate-400">IRR: {formatIRR(irr)}</div>
+                  </>
+                );
+              })()}
             </div>
           </div>
         )}

@@ -47,6 +47,18 @@ function formatPayback(val: number | undefined | null): string {
   return `${val.toFixed(1)} yrs`;
 }
 
+/** True if payback should be shown (non-zero, computed). */
+function shouldShowPayback(val: number | undefined | null): boolean {
+  return val != null && !Number.isNaN(val) && val > 0;
+}
+
+/** True if IRR should be shown (not 100%, which often indicates invalid/uncomputed). */
+function shouldShowIRR(val: number | undefined | null): boolean {
+  if (val == null || Number.isNaN(val)) return false;
+  const pct = val > 1 ? val : val * 100;
+  return pct < 99.5; // Don't show when effectively 100%
+}
+
 export const GradingSection: React.FC<GradingProps> = ({ data }) => {
   const d = data && typeof data === 'object' ? data : {};
   const scores = {
@@ -609,18 +621,22 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
                   ${teaData?.total_opex_million_usd_per_year?.toFixed(1) || '0.0'}M
                 </div>
               </div>
-              <div className="bg-emerald-50 rounded-xl p-3 sm:p-4 border border-emerald-200">
-                <div className="text-xs text-emerald-700 font-semibold mb-0.5 sm:mb-1">IRR</div>
-                <div className="text-base sm:text-xl font-bold text-slate-800">
-                  {teaData ? formatIRR(teaData.internal_rate_of_return) : '—'}
+              {teaData && shouldShowIRR(teaData.internal_rate_of_return) && (
+                <div className="bg-emerald-50 rounded-xl p-3 sm:p-4 border border-emerald-200">
+                  <div className="text-xs text-emerald-700 font-semibold mb-0.5 sm:mb-1">IRR</div>
+                  <div className="text-base sm:text-xl font-bold text-slate-800">
+                    {formatIRR(teaData.internal_rate_of_return)}
+                  </div>
                 </div>
-              </div>
-              <div className="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-200">
-                <div className="text-xs text-slate-600 font-semibold mb-0.5 sm:mb-1">Payback Period</div>
-                <div className="text-base sm:text-xl font-bold text-slate-800">
-                  {teaData ? formatPayback(teaData.payback_period_years) : '—'}
+              )}
+              {teaData && shouldShowPayback(teaData.payback_period_years) && (
+                <div className="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-200">
+                  <div className="text-xs text-slate-600 font-semibold mb-0.5 sm:mb-1">Payback Period</div>
+                  <div className="text-base sm:text-xl font-bold text-slate-800">
+                    {formatPayback(teaData.payback_period_years)}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Revenue Projection Chart */}
@@ -818,18 +834,22 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
                       ${teaData.total_capex_million_usd?.toFixed(2) || '0.00'}M
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-600">Payback Period</span>
-                    <span className="font-bold text-blue-700">
-                      {formatPayback(teaData.payback_period_years).replace(' yrs', ' years') || '—'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-600">IRR</span>
-                    <span className="font-bold text-blue-700">
-                      {formatIRR(teaData.internal_rate_of_return)}
-                    </span>
-                  </div>
+                  {shouldShowPayback(teaData.payback_period_years) && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Payback Period</span>
+                      <span className="font-bold text-blue-700">
+                        {formatPayback(teaData.payback_period_years).replace(' yrs', ' years')}
+                      </span>
+                    </div>
+                  )}
+                  {shouldShowIRR(teaData.internal_rate_of_return) && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">IRR</span>
+                      <span className="font-bold text-blue-700">
+                        {formatIRR(teaData.internal_rate_of_return)}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between pt-2 border-t border-blue-300">
                     <span className="text-slate-700 font-semibold">NPV (10% discount)</span>
                     <span className="font-bold text-blue-800">

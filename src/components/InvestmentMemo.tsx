@@ -33,12 +33,23 @@ const getScoreColor = (score: number) => {
 /** Split on **SECTION NAME:** or 1. / ### / SECTION: style headers */
 const SECTION_REGEX = /(?=^\s*(?:\d\.\s+|###\s+|\*\*[^*]+\*\*:\s*|SECTION:\s*))/gm;
 
-/** Normalize report body: join line breaks between $ and amount, and similar number breaks */
+/** Strip markdown **bold** from text */
+function stripMarkdownBold(text: string): string {
+  return text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*\*/g, '').trim();
+}
+
+/** Remove Recommendation date line (e.g. "Recommendation date: February 11, 2026") */
+function removeRecommendationDate(text: string): string {
+  return text.replace(/\n?\s*Recommendation\s+date\s*:\s*[^\n]+/gi, '').trim();
+}
+
+/** Normalize report body: join line breaks, strip stray **, remove recommendation date, fix $/number breaks */
 function normalizeReportBody(text: string): string {
-  return text
-    .replace(/\$\s*\n\s*/g, '$')
-    .replace(/(\d)\s*\n\s*(%|bar|years?|B|M)\b/gi, '$1$2')
-    .trim();
+  return removeRecommendationDate(stripMarkdownBold(
+    text
+      .replace(/\$\s*\n\s*/g, '$')
+      .replace(/(\d)\s*\n\s*(%|bar|years?|B|M)\b/gi, '$1$2')
+  ));
 }
 
 export const InvestmentMemo = memo<InvestmentMemoProps>(function InvestmentMemo({
@@ -51,7 +62,13 @@ export const InvestmentMemo = memo<InvestmentMemoProps>(function InvestmentMemo(
   const content = typeof reportContent === 'string' ? reportContent : '';
   const sections = useMemo(() => {
     const parts = content.split(SECTION_REGEX).filter((s) => s.trim().length > 0);
-    return parts;
+    const filtered = parts.filter((section) => {
+      const firstLine = (section.trim().split('\n')[0] ?? '').trim();
+      const title = firstLine.replace(/^\s*\*\*|\*\*:\s*$/g, '').replace(/[*#]/g, '').trim().toLowerCase();
+      if (title.includes('recommendation date')) return false;
+      return true;
+    });
+    return filtered;
   }, [content]);
   const reportDate = useMemo(
     () => reportDateProp ?? new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }),
@@ -105,14 +122,14 @@ export const InvestmentMemo = memo<InvestmentMemoProps>(function InvestmentMemo(
             const lines = section.trim().split('\n');
             const rawTitle = lines[0] ?? '';
             const body = lines.slice(1).join('\n');
-            const title = rawTitle.replace(/^\s*\*\*|\*\*:\s*$/g, '').replace(/[*#]/g, '').trim();
+            const title = stripMarkdownBold(rawTitle).replace(/[*#]/g, '').trim() || 'Section';
 
             return (
               <section key={idx} className="relative pl-5 sm:pl-8 border-l-2 border-slate-100 hover:border-cyan-500 transition-colors">
                 <div className="absolute -left-[11px] top-0 bg-white p-1">
                   {getIconForSection(rawTitle)}
                 </div>
-                <h3 className="text-base sm:text-lg font-bold font-sans text-slate-900 mb-3 uppercase tracking-wide">{title || 'Section'}</h3>
+                <h3 className="text-base sm:text-lg font-bold font-sans text-slate-900 mb-3 uppercase tracking-wide">{title}</h3>
                 <div className="prose prose-slate max-w-none text-slate-600 leading-relaxed whitespace-pre-line break-words">
                   {normalizeReportBody(body)}
                 </div>
