@@ -294,6 +294,7 @@ export const Home: React.FC = () => {
             <i className="fas fa-dna text-white text-2xl" />
           </div>
           <span className="font-extrabold text-2xl md:text-3xl tracking-tight text-slate-800">PharmAI</span>
+         
         </div>
 
         {/* Hero section */}

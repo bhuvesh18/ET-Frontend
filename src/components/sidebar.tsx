@@ -55,10 +55,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNe
       )}
       <aside
         className={`
-          fixed left-0 top-0 z-50 h-screen flex flex-col bg-slate-50 text-slate-800 border-r border-slate-200 shadow-lg
+          fixed left-0 top-0 z-50 h-screen flex flex-col bg-slate-50 text-slate-800 border-r border-slate-200 shadow-xl
           transition-all duration-300 ease-in-out
           w-80 max-w-[85vw] transform ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
-          md:translate-x-0 md:max-w-none ${isMinimized ? 'md:w-16' : 'md:w-80'}
+          md:translate-x-0 md:max-w-none md:shadow-lg ${isMinimized ? 'md:w-16' : 'md:w-80'}
         `}
       >
       {/* Header */}

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
-import { Download } from 'lucide-react';
+import { Download, Menu } from 'lucide-react';
 import { Sidebar, HistoryItem } from '../components/sidebar';
 import { GradingSection, TeaSection } from '../components/ReportComponents';
 import { ProfessionalPID } from '../components/ProfessionalPID';
@@ -32,6 +32,7 @@ export const Dashboard: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [sidebarMinimized, setSidebarMinimized] = useState(true);
+  const [sidebarMobileOpen, setSidebarMobileOpen] = useState(false);
   const [showLogoutPage, setShowLogoutPage] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -221,48 +222,59 @@ export const Dashboard: React.FC = () => {
         onToggle={setSidebarMinimized}
         onLogoutClick={() => setShowLogoutPage(true)}
         initialMinimized={true}
+        mobileOpen={sidebarMobileOpen}
+        onMobileClose={() => setSidebarMobileOpen(false)}
       />
 
-      <div className={`${sidebarMinimized ? 'ml-16' : 'ml-80'} min-h-screen flex flex-col relative transition-all duration-300`}>
+      <div className={`min-h-screen flex flex-col relative transition-all duration-300 ${sidebarMinimized ? 'md:ml-16' : 'md:ml-80'}`}>
         
-        {/* Fixed Header — logo and title on the right (original position) */}
+        {/* Fixed Header — hamburger on mobile, logo and actions */}
         <header 
-          className="fixed top-0 right-0 h-16 bg-white z-40 flex items-center justify-end gap-4 pr-8 transition-all duration-300 border-b border-slate-200" 
-          style={{ left: sidebarMinimized ? '4rem' : '20rem' }}
+          className={`fixed top-0 left-0 right-0 h-16 bg-white z-40 flex items-center justify-between md:justify-end gap-3 px-4 md:px-8 md:pr-8 transition-all duration-300 border-b border-slate-200 ${sidebarMinimized ? 'md:left-16' : 'md:left-80'}`}
         >
-          {result && !loading && (
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-800 hover:border-slate-300 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
-              title="Print / Save as PDF"
-            >
-              <Download size={18} />
-              <span className="text-sm font-medium">Download</span>
-            </button>
-          )}
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-teal-600 shadow-md">
-              <i className="fas fa-dna text-white text-lg"></i>
+          <button
+            type="button"
+            onClick={() => setSidebarMobileOpen(true)}
+            className="md:hidden w-10 h-10 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 touch-target"
+            aria-label="Open menu"
+          >
+            <Menu size={22} className="text-slate-600" />
+          </button>
+          <div className="flex-1 md:flex-none flex items-center justify-end gap-3 md:gap-4">
+            {result && !loading && (
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-800 hover:border-slate-300 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+                title="Print / Save as PDF"
+              >
+                <Download size={18} />
+                <span className="text-sm font-medium hidden sm:inline">Download</span>
+              </button>
+            )}
+            <div className="flex items-center gap-2 md:gap-3">
+              <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-teal-600 shadow-md">
+                <i className="fas fa-dna text-white text-lg"></i>
+              </div>
+              <span className="font-extrabold text-lg tracking-tight text-slate-800">PharmAI</span>
             </div>
-            <span className="font-extrabold text-lg tracking-tight text-slate-800">PharmAI</span>
           </div>
         </header>
 
-        <main className="flex-1 p-8 pt-24 max-w-[1600px] mx-auto w-full flex flex-col">
+        <main className="flex-1 p-4 sm:p-6 md:p-8 pt-20 md:pt-24 max-w-[1600px] mx-auto w-full flex flex-col">
           
           {/* Landing / Input Section */}
-          <div className={`transition-all duration-700 ease-in-out flex flex-col ${result ? 'py-0 mb-8' : 'py-32 items-center justify-center text-center'}`}>
+          <div className={`transition-all duration-700 ease-in-out flex flex-col ${result ? 'py-0 mb-6 md:mb-8' : 'py-16 sm:py-24 md:py-32 items-center justify-center text-center'}`}>
             
             {!result && !loading && (
               <div className="animate-fade-in-up">
-                 <div className="inline-block p-8 rounded-2xl mb-8 card-elevated border border-slate-200/60 glow-cyan">
-                    <i className="fas fa-dna text-6xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-teal-500"></i>
+                 <div className="inline-block p-6 md:p-8 rounded-2xl mb-6 md:mb-8 card-elevated border border-slate-200/60 glow-cyan">
+                    <i className="fas fa-dna text-5xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-teal-500"></i>
                  </div>
-                 <h1 className="text-5xl md:text-6xl font-black text-slate-900 mb-6 tracking-tight leading-tight">
+                 <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 mb-4 md:mb-6 tracking-tight leading-tight">
                    Discover the <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-teal-600">Future of Pharma</span>
                  </h1>
-                 <p className="text-lg md:text-xl text-slate-600 mb-12 max-w-2xl mx-auto font-medium leading-relaxed">
+                 <p className="text-base md:text-lg lg:text-xl text-slate-600 mb-8 md:mb-12 max-w-2xl mx-auto font-medium leading-relaxed px-2">
                    Enter a molecule or disease area to launch agents for market analysis, patent landscape, and manufacturing feasibility.
                  </p>
               </div>
@@ -284,17 +296,17 @@ export const Dashboard: React.FC = () => {
                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleRun(); } }}
                     placeholder={QUERY_PLACEHOLDER}
                     rows={1}
-                    className={`w-full min-h-[52px] max-h-[280px] resize-none overflow-y-auto bg-transparent text-slate-800 placeholder-slate-400 outline-none transition-all box-border ${
+                    className={`w-full min-h-[48px] md:min-h-[52px] max-h-[280px] resize-none overflow-y-auto bg-transparent text-slate-800 placeholder-slate-400 outline-none transition-all box-border ${
                       result
-                        ? 'py-4 pl-4 sm:pl-6 pr-28 sm:pr-36 text-base sm:text-lg rounded-2xl'
-                        : 'py-4 pl-4 sm:pl-6 pr-28 sm:pr-36 text-base sm:text-lg font-medium rounded-2xl'
-                    } ${!result ? 'py-5' : ''}`}
+                        ? 'py-3 md:py-4 pl-4 sm:pl-6 pr-24 sm:pr-28 md:pr-36 text-sm sm:text-base md:text-lg rounded-2xl'
+                        : 'py-3 md:py-5 pl-4 sm:pl-6 pr-24 sm:pr-28 md:pr-36 text-sm sm:text-base md:text-lg font-medium rounded-2xl'
+                    }`}
                   />
                   <button
                     type="button"
                     onClick={handleRun}
                     disabled={loading || !input.trim()}
-                    className="absolute top-3 right-2 sm:right-3 flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl font-bold text-white text-xs sm:text-sm px-4 sm:px-6 py-2 sm:py-2.5 transition-all duration-300 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 shadow-md shadow-cyan-500/30 hover:shadow-lg hover:shadow-cyan-500/40 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:shadow-md"
+                    className="absolute top-2.5 md:top-3 right-2 sm:right-3 flex items-center justify-center gap-1 sm:gap-2 rounded-xl font-bold text-white text-xs sm:text-sm px-3 sm:px-4 md:px-6 py-2 md:py-2.5 transition-all duration-300 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 shadow-md shadow-cyan-500/30 hover:shadow-lg hover:shadow-cyan-500/40 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:shadow-md touch-target min-h-[44px]"
                   >
                     {loading ? (
                       <i className="fas fa-circle-notch animate-spin text-base" />
@@ -330,16 +342,16 @@ export const Dashboard: React.FC = () => {
           {/* Results View */}
           {result && !loading && (
             <div ref={resultsRef} className="space-y-10 animate-fade-in-up pb-20">
-              {/* Molecular details (wider) | Feasibility + Symptoms (narrower); combined height of right = left */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch min-h-[480px]">
-                <div className="lg:col-span-7 min-h-[480px]">
+              {/* Molecular details (wider) | Feasibility + Symptoms (narrower) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-stretch min-h-0 lg:min-h-[480px]">
+                <div className="lg:col-span-7 min-h-0 lg:min-h-[480px]">
                   <MolecularDetailsCard
                     data={result.visual_data?.molecular_details}
                     fallbackName={result.query_context?.drug}
                     compact
                   />
                 </div>
-                <div className="lg:col-span-5 flex flex-col gap-4 min-h-[480px]">
+                <div className="lg:col-span-5 flex flex-col gap-4 min-h-0 lg:min-h-[480px]">
                   <div className="shrink-0">
                     <GradingSection data={result.grading ?? undefined} />
                   </div>
