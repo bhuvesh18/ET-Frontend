@@ -52,8 +52,9 @@ declare global {
   }
 }
 
-// India-only map: center and bounds
+// India-only map: center and bounds. Include Himachal Pradesh (leading pharma hub, e.g. Baddi).
 const INDIA_CENTER = { lat: 20.5937, lng: 78.9629 };
+const HIMACHAL_CENTER = { lat: 31.5, lng: 77.0 }; // Himachal Pradesh region
 const INDIA_ZOOM = 5;
 const INDIA_BOUNDS = { north: 35.5, south: 8.0, west: 68.0, east: 97.5 };
 
@@ -81,13 +82,9 @@ export const PlantSiteMap: React.FC<PlantSiteMapProps> = ({
   const hasKey = Boolean(apiKey?.trim());
 
   const indiaSitesForMap = sites.filter((s) => (s.country || '').toLowerCase() === 'india');
+  const hasSites = indiaSitesForMap.length > 0;
 
   useEffect(() => {
-    if (!indiaSitesForMap.length) {
-      setMapReady(false);
-      return;
-    }
-
     if (window.google?.maps) {
       initMap(indiaSitesForMap);
       return;
@@ -122,10 +119,10 @@ export const PlantSiteMap: React.FC<PlantSiteMapProps> = ({
   }, [hasKey, apiKey, indiaSitesForMap.length]);
 
   const initMap = (sitesToShow: PlantSite[]) => {
-    if (!mapRef.current || !window.google?.maps || !sitesToShow.length) return;
+    if (!mapRef.current || !window.google?.maps) return;
     const map = new window.google!.maps.Map(mapRef.current, {
-      center: INDIA_CENTER,
-      zoom: INDIA_ZOOM,
+      center: sitesToShow.length ? INDIA_CENTER : HIMACHAL_CENTER,
+      zoom: sitesToShow.length ? INDIA_ZOOM : 7,
       restriction: { latLngBounds: INDIA_BOUNDS, strictBounds: false },
       mapTypeControl: true,
       streetViewControl: false,
@@ -141,41 +138,46 @@ export const PlantSiteMap: React.FC<PlantSiteMapProps> = ({
     const bounds = new window.google.maps.LatLngBounds();
     const markers: GoogleMapsMarker[] = [];
 
-    sitesToShow.forEach((site, i) => {
-      const pos = { lat: site.lat, lng: site.lng };
-      bounds.extend(pos);
-      const marker = new window.google!.maps.Marker({
-        position: pos,
-        map,
-        title: site.name,
-        label: { text: String(i + 1), color: 'white', fontSize: '12px' },
-        icon: {
-          path: window.google!.maps.SymbolPath.CIRCLE as number,
-          scale: 22,
-          fillColor: '#0ea5e9',
-          fillOpacity: 1,
-          strokeColor: '#0369a1',
-          strokeWeight: 2,
-        },
+    if (sitesToShow.length > 0) {
+      sitesToShow.forEach((site, i) => {
+        const pos = { lat: site.lat, lng: site.lng };
+        bounds.extend(pos);
+        const marker = new window.google!.maps.Marker({
+          position: pos,
+          map,
+          title: site.name,
+          label: { text: String(i + 1), color: 'white', fontSize: '12px' },
+          icon: {
+            path: window.google!.maps.SymbolPath.CIRCLE as number,
+            scale: 22,
+            fillColor: '#0ea5e9',
+            fillOpacity: 1,
+            strokeColor: '#0369a1',
+            strokeWeight: 2,
+          },
+        });
+        marker.addListener('click', () => setSelectedSite(site));
+        markers.push(marker);
       });
-      marker.addListener('click', () => setSelectedSite(site));
-      markers.push(marker);
-    });
+      if (sitesToShow.length === 1) {
+        map.setCenter({ lat: sitesToShow[0].lat, lng: sitesToShow[0].lng });
+        map.setZoom(7);
+      } else if (sitesToShow.length > 1) {
+        bounds.extend(HIMACHAL_CENTER);
+        map.fitBounds(bounds, { top: 48, right: 48, bottom: 48, left: 48 });
+      }
+    } else {
+      bounds.extend(HIMACHAL_CENTER);
+      map.setCenter(HIMACHAL_CENTER);
+      map.setZoom(7);
+    }
 
     markersRef.current = markers;
-    if (sitesToShow.length === 1) {
-      map.setCenter({ lat: sitesToShow[0].lat, lng: sitesToShow[0].lng });
-      map.setZoom(7);
-    } else if (sitesToShow.length > 1) {
-      map.fitBounds(bounds, { top: 48, right: 48, bottom: 48, left: 48 });
-    }
     setMapReady(true);
   };
 
   const titleSuffix = drugName?.trim() ? ` · ${drugName}` : '';
   const indiaSites = sites.filter((s) => (s.country || '').toLowerCase() === 'india');
-
-  if (!indiaSites.length) return null;
 
   return (
     <div className="w-full space-y-4">
@@ -195,12 +197,25 @@ export const PlantSiteMap: React.FC<PlantSiteMapProps> = ({
               <p className="text-xs sm:text-sm text-slate-500">{scriptError}</p>
             </div>
           ) : (
-            <div ref={mapRef} className="w-full h-[280px] sm:h-[360px]" />
+            <>
+              <div ref={mapRef} className="w-full h-[280px] sm:h-[360px]" />
+              {!hasSites && mapReady && (
+                <div className="absolute bottom-3 left-3 right-3 rounded-lg bg-white/95 border border-slate-200 px-3 py-2 text-xs sm:text-sm text-slate-600 shadow-sm">
+                  <strong>Leading pharma hub:</strong> Himachal Pradesh (Baddi belt) — map centered on region.
+                </div>
+              )}
+            </>
           )}
         </div>
 
-        {/* Site list + selected detail (India only) */}
+        {/* Site list + selected detail (India only); when no sites, show Himachal note */}
         <div className="space-y-3 max-h-[320px] sm:max-h-[420px] overflow-y-auto overflow-x-auto-touch">
+          {!hasSites ? (
+            <div className="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-4 text-slate-600 text-sm">
+              <p className="font-semibold text-slate-700 mb-1">No site recommendations for this query.</p>
+              <p>Map is centered on <strong>Himachal Pradesh</strong>, a leading pharmaceutical manufacturing hub in India.</p>
+            </div>
+          ) : null}
           {indiaSites.map((site, i) => (
             <button
               key={`${site.name}-${site.lat}-${site.lng}`}

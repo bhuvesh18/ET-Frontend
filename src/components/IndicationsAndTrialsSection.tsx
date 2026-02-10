@@ -77,13 +77,13 @@ export const IndicationsAndTrialsSection: React.FC<IndicationsAndTrialsSectionPr
   return (
     <div className="w-full space-y-6">
       <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-3">
-          <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50 flex items-start sm:items-center gap-3">
+          <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600 shrink-0">
             <i className="fas fa-stethoscope text-sm"></i>
           </span>
-          <div>
-            <h2 className="text-lg font-bold text-slate-800">Drug Indications, Symptoms & Trial History</h2>
-            <p className="text-xs text-slate-500 mt-0.5">From query context and ClinicalTrials.gov API</p>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base sm:text-lg font-bold text-slate-800 break-words">Drug Indications, Symptoms & Trial History</h2>
+            <p className="text-xs text-slate-500 mt-0.5 break-words">From query context and ClinicalTrials.gov API</p>
           </div>
         </div>
 
@@ -91,53 +91,53 @@ export const IndicationsAndTrialsSection: React.FC<IndicationsAndTrialsSectionPr
           {/* Drug, Disease, Symptoms */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {q.drug && (
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 min-w-0">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Drug / Molecule</p>
-                <p className="text-slate-800 font-medium mt-1">{q.drug}</p>
+                <p className="text-slate-800 font-medium mt-1 break-words">{q.drug}</p>
               </div>
             )}
             {q.disease && (
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 min-w-0">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Disease / Indication</p>
-                <p className="text-slate-800 font-medium mt-1">{q.disease}</p>
+                <p className="text-slate-800 font-medium mt-1 break-words">{q.disease}</p>
               </div>
             )}
             {q.symptoms && q.symptoms.length > 0 && (
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 min-w-0">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Symptoms (drug can help with)</p>
-                <p className="text-slate-800 font-medium mt-1">{q.symptoms.join(', ')}</p>
+                <p className="text-slate-800 font-medium mt-1 break-words">{q.symptoms.join(', ')}</p>
               </div>
             )}
             {diseases.length > 0 && (
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 min-w-0">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Diseases / conditions</p>
-                <p className="text-slate-800 font-medium mt-1">{diseases.join(', ')}</p>
+                <p className="text-slate-800 font-medium mt-1 break-words">{diseases.join(', ')}</p>
               </div>
             )}
             {sideEffects.length > 0 && (
-              <div className="bg-amber-50 rounded-xl p-4 border border-amber-100">
+              <div className="bg-amber-50 rounded-xl p-4 border border-amber-100 min-w-0">
                 <p className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Side effects</p>
-                <p className="text-slate-800 font-medium mt-1">{sideEffects.join(', ')}</p>
+                <p className="text-slate-800 font-medium mt-1 break-words">{sideEffects.join(', ')}</p>
               </div>
             )}
             {q.regions && q.regions.length > 0 && (
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 min-w-0">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Regions</p>
-                <p className="text-slate-800 font-medium mt-1">{q.regions.join(', ')}</p>
+                <p className="text-slate-800 font-medium mt-1 break-words">{q.regions.join(', ')}</p>
               </div>
             )}
             {q.phase && (
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+              <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 min-w-0">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Phase focus</p>
-                <p className="text-slate-800 font-medium mt-1">{q.phase}</p>
+                <p className="text-slate-800 font-medium mt-1 break-words">{q.phase}</p>
               </div>
             )}
             {decision?.intent && (
-              <div className="bg-cyan-50 rounded-xl p-4 border border-cyan-100">
+              <div className="bg-cyan-50 rounded-xl p-4 border border-cyan-100 min-w-0">
                 <p className="text-xs font-semibold text-cyan-700 uppercase tracking-wider">Search intent</p>
-                <p className="text-slate-800 font-medium mt-1">{decision.intent}</p>
+                <p className="text-slate-800 font-medium mt-1 break-words">{decision.intent}</p>
                 {decision.reasoning && (
-                  <p className="text-xs text-slate-500 mt-1">{decision.reasoning}</p>
+                  <p className="text-xs text-slate-500 mt-1 break-words">{decision.reasoning}</p>
                 )}
               </div>
             )}
@@ -145,13 +145,13 @@ export const IndicationsAndTrialsSection: React.FC<IndicationsAndTrialsSectionPr
 
           {/* Conditions this drug can help in (from trials) */}
           {allConditions.length > 0 && (
-            <div>
-              <h3 className="text-sm font-bold text-slate-700 mb-2">Conditions this drug is studied in (from trials)</h3>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-slate-700 mb-2 break-words">Conditions this drug is studied in (from trials)</h3>
               <div className="flex flex-wrap gap-2 items-center">
                 {visibleConditions.map((c, i) => (
                   <span
                     key={i}
-                    className="px-3 py-1 bg-emerald-50 text-emerald-800 rounded-full text-sm border border-emerald-100"
+                    className="px-3 py-1 bg-emerald-50 text-emerald-800 rounded-full text-sm border border-emerald-100 break-words max-w-full inline-block"
                   >
                     {c}
                   </span>
@@ -240,8 +240,10 @@ export const IndicationsAndTrialsSection: React.FC<IndicationsAndTrialsSectionPr
                               {t.id}
                             </a>
                           </td>
-                          <td className="p-3 text-slate-800 max-w-[280px] line-clamp-2" title={t.title}>
-                            {t.title}
+                          <td className="p-3 text-slate-800 min-w-0 max-w-[300px] sm:max-w-[380px]">
+                            <span className="line-clamp-4 break-words block" title={t.title}>
+                              {t.title}
+                            </span>
                           </td>
                           <td className="p-3">
                             <span
@@ -259,11 +261,15 @@ export const IndicationsAndTrialsSection: React.FC<IndicationsAndTrialsSectionPr
                           <td className="p-3 text-slate-600">
                             {Array.isArray(t.phases) ? t.phases.join(', ') : '-'}
                           </td>
-                          <td className="p-3 text-slate-600 max-w-[120px] truncate" title={t.sponsor}>
-                            {t.sponsor}
+                          <td className="p-3 text-slate-600 min-w-0 max-w-[140px] sm:max-w-[180px]">
+                            <span className="line-clamp-2 break-words block" title={t.sponsor}>
+                              {t.sponsor}
+                            </span>
                           </td>
-                          <td className="p-3 text-slate-600 max-w-[180px] line-clamp-2">
-                            {Array.isArray(t.conditions) ? t.conditions.slice(0, 3).join(', ') : '-'}
+                          <td className="p-3 text-slate-600 min-w-0 max-w-[220px] sm:max-w-[300px]">
+                            <span className="line-clamp-4 break-words block" title={Array.isArray(t.conditions) ? t.conditions.join(', ') : undefined}>
+                              {Array.isArray(t.conditions) ? t.conditions.slice(0, 3).join(', ') : '-'}
+                            </span>
                           </td>
                         </tr>
                       ))}

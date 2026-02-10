@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import html2canvas from 'html2canvas';
 import { Info, DollarSign, Activity, Settings, TrendingUp, ZoomIn, ZoomOut, Maximize, Download, RefreshCw } from 'lucide-react';
 
 /** Info button that explains what a Process Diagram is */
@@ -411,13 +412,44 @@ export const ProfessionalPID: React.FC<ProfessionalPIDProps> = ({ pidData, teaDa
   const separators = equipment.filter(eq => eq.id.startsWith('S-')).sort((a, b) => a.id.localeCompare(b.id));
   const crystallizerEq = equipment.find(eq => eq.type.includes('Crystallizer') || eq.id.startsWith('C-')) || defaultCrystallizer;
 
-  const handleDownload = () => {
-    // Simple print-to-pdf trigger
-    window.print();
+  /** Format IRR for display (backend may send 0–1 or 0–100). */
+  const formatIRR = (val: number | undefined | null): string => {
+    if (val == null || Number.isNaN(val)) return '—';
+    const pct = val > 1 ? val : val * 100;
+    if (pct <= 0) return '—';
+    return `${Math.min(99.9, pct).toFixed(1)}%`;
+  };
+
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleDownload = async () => {
+    const el = containerRef.current;
+    if (!el) return;
+    try {
+      const canvas = await html2canvas(el, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#f8fafc',
+        windowWidth: el.scrollWidth,
+        windowHeight: el.scrollHeight,
+      });
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png', 1));
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `PID_Diagram_${(displayDrugName || 'Process').replace(/\s+/g, '_')}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      console.error('P&ID image download failed', e);
+      alert('Failed to download diagram image. Please try again.');
+    }
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-sm font-sans">
+    <div ref={containerRef} id="pid-diagram-section" className="print-pid-only flex flex-col h-full bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-sm font-sans">
       <style>{flowAnimationStyles}</style>
       
       {/* Header Toolbar - matches site section title style */}
@@ -454,7 +486,7 @@ export const ProfessionalPID: React.FC<ProfessionalPIDProps> = ({ pidData, teaDa
             <span className="hidden sm:inline">{showTea ? 'Hide Economics' : 'Show Economics'}</span>
           </button>
 
-          <button type="button" onClick={handleDownload} className="p-2 text-slate-500 hover:text-slate-800 transition touch-target min-h-[36px]" title="Print/Download">
+          <button type="button" onClick={handleDownload} className="p-2 text-slate-500 hover:text-slate-800 transition touch-target min-h-[36px]" title="Download P&ID as image (PNG)">
             <Download size={16} />
           </button>
         </div>
@@ -485,9 +517,9 @@ export const ProfessionalPID: React.FC<ProfessionalPIDProps> = ({ pidData, teaDa
                 <span className="text-sm font-mono font-bold text-emerald-600">${teaData.cost_per_kg_usd?.toFixed(2) ?? '0.00'}/kg</span>
               </div>
               <div className="w-full bg-slate-100 rounded-full h-1.5 mt-1 overflow-hidden">
-                <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${Math.min((teaData.internal_rate_of_return || 0) * 100, 100)}%` }}></div>
+                <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${Math.min((teaData.internal_rate_of_return ?? 0) > 1 ? (teaData.internal_rate_of_return ?? 0) : (teaData.internal_rate_of_return ?? 0) * 100, 100)}%` }}></div>
               </div>
-              <div className="text-[9px] text-center text-slate-400">IRR: {(teaData.internal_rate_of_return || 0) * 100}%</div>
+              <div className="text-[9px] text-center text-slate-400">IRR: {formatIRR(teaData.internal_rate_of_return)}</div>
             </div>
           </div>
         )}

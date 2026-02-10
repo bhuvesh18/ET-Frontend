@@ -33,6 +33,20 @@ function toNum(v: unknown, fallback: number): number {
   return fallback;
 }
 
+/** Format IRR: backend may send 0–1 (e.g. 0.15) or 0–100 (e.g. 15). Avoid showing raw 100/0 when invalid. */
+function formatIRR(val: number | undefined | null): string {
+  if (val == null || Number.isNaN(val)) return '—';
+  const pct = val > 1 ? val : val * 100;
+  if (pct <= 0) return '—';
+  return `${Math.min(99.9, pct).toFixed(1)}%`;
+}
+
+/** Format payback years: show — when missing or zero (often means not computed). */
+function formatPayback(val: number | undefined | null): string {
+  if (val == null || Number.isNaN(val) || val <= 0) return '—';
+  return `${val.toFixed(1)} yrs`;
+}
+
 export const GradingSection: React.FC<GradingProps> = ({ data }) => {
   const d = data && typeof data === 'object' ? data : {};
   const scores = {
@@ -543,29 +557,29 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
 
   return (
     <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-      {/* Header */}
-      <div className="px-6 py-4 border-b border-slate-200 bg-slate-50">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600">
-              <i className="fas fa-chart-line"></i>
+      {/* Header - stacked on mobile */}
+      <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3 sm:mb-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600 shrink-0">
+              <i className="fas fa-chart-line text-sm sm:text-base"></i>
             </span>
-            <h3 className="text-lg font-bold text-slate-800">Advanced Techno-Economic Analysis</h3>
+            <h3 className="text-base sm:text-lg font-bold text-slate-800 truncate">Advanced Techno-Economic Analysis</h3>
           </div>
           {teaData?.pid_based && (
-            <span className="text-xs bg-cyan-100 text-cyan-700 px-2 py-1 rounded font-semibold">
+            <span className="text-xs bg-cyan-100 text-cyan-700 px-2 py-1 rounded font-semibold shrink-0 w-fit">
               PID-Based Calculation
             </span>
           )}
         </div>
         
-        {/* Tabs */}
-        <div className="flex gap-2">
+        {/* Tabs - wrap on mobile */}
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {['overview', 'capex', 'opex', 'financial'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as any)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
+              className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition ${
                 activeTab === tab
                   ? 'bg-cyan-600 text-white'
                   : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
@@ -577,42 +591,42 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
         </div>
       </div>
 
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="space-y-6">
-            {/* Key Metrics Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-cyan-50 rounded-xl p-4 border border-cyan-200">
-                <div className="text-xs text-cyan-700 font-semibold mb-1">Total CAPEX</div>
-                <div className="text-xl font-bold text-slate-800">
+          <div className="space-y-4 sm:space-y-6">
+            {/* Key Metrics Grid - 2 cols mobile, 4 desktop */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+              <div className="bg-cyan-50 rounded-xl p-3 sm:p-4 border border-cyan-200">
+                <div className="text-xs text-cyan-700 font-semibold mb-0.5 sm:mb-1">Total CAPEX</div>
+                <div className="text-base sm:text-xl font-bold text-slate-800">
                   ${teaData?.total_capex_million_usd?.toFixed(1) || '0.0'}M
                 </div>
               </div>
-              <div className="bg-teal-50 rounded-xl p-4 border border-teal-200">
-                <div className="text-xs text-teal-700 font-semibold mb-1">Annual OPEX</div>
-                <div className="text-xl font-bold text-slate-800">
+              <div className="bg-teal-50 rounded-xl p-3 sm:p-4 border border-teal-200">
+                <div className="text-xs text-teal-700 font-semibold mb-0.5 sm:mb-1">Annual OPEX</div>
+                <div className="text-base sm:text-xl font-bold text-slate-800">
                   ${teaData?.total_opex_million_usd_per_year?.toFixed(1) || '0.0'}M
                 </div>
               </div>
-              <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
-                <div className="text-xs text-emerald-700 font-semibold mb-1">IRR</div>
-                <div className="text-xl font-bold text-slate-800">
-                  {teaData ? `${(teaData.internal_rate_of_return || 0) * 100}%` : '0%'}
+              <div className="bg-emerald-50 rounded-xl p-3 sm:p-4 border border-emerald-200">
+                <div className="text-xs text-emerald-700 font-semibold mb-0.5 sm:mb-1">IRR</div>
+                <div className="text-base sm:text-xl font-bold text-slate-800">
+                  {teaData ? formatIRR(teaData.internal_rate_of_return) : '—'}
                 </div>
               </div>
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                <div className="text-xs text-slate-600 font-semibold mb-1">Payback Period</div>
-                <div className="text-xl font-bold text-slate-800">
-                  {teaData?.payback_period_years?.toFixed(1) || '0.0'} yrs
+              <div className="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-200">
+                <div className="text-xs text-slate-600 font-semibold mb-0.5 sm:mb-1">Payback Period</div>
+                <div className="text-base sm:text-xl font-bold text-slate-800">
+                  {teaData ? formatPayback(teaData.payback_period_years) : '—'}
                 </div>
               </div>
             </div>
 
             {/* Revenue Projection Chart */}
             <div>
-              <h4 className="font-semibold text-slate-700 mb-3">Revenue & Cost Projection</h4>
-              <div className="h-[300px]">
+              <h4 className="font-semibold text-slate-700 mb-2 sm:mb-3 text-sm sm:text-base">Revenue & Cost Projection</h4>
+              <div className="h-[220px] sm:h-[300px] min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={visualData.revenue_projection || []}>
                     <defs>
@@ -641,7 +655,7 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
 
             {/* Production Metrics */}
             {teaData && (
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 <div className="bg-slate-50 rounded-lg p-4">
                   <div className="text-xs text-slate-600 mb-1">Production Capacity</div>
                   <div className="text-lg font-bold text-slate-800">
@@ -667,10 +681,10 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
 
         {/* CAPEX Breakdown Tab */}
         {activeTab === 'capex' && teaData && (
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             <div>
-              <h4 className="font-semibold text-slate-700 mb-4">Capital Expenditure (CAPEX) Breakdown</h4>
-              <div className="grid grid-cols-2 gap-4 mb-6">
+              <h4 className="font-semibold text-slate-700 mb-3 sm:mb-4 text-sm sm:text-base">Capital Expenditure (CAPEX) Breakdown</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
                 {capexBreakdown.map((item, idx) => {
                   const percentage = teaData.total_capex_million_usd 
                     ? (item.value / teaData.total_capex_million_usd * 100).toFixed(1)
@@ -725,10 +739,10 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
 
         {/* OPEX Breakdown Tab */}
         {activeTab === 'opex' && teaData && (
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             <div>
-              <h4 className="font-semibold text-slate-700 mb-4">Operational Expenditure (OPEX) Breakdown</h4>
-              <div className="grid grid-cols-2 gap-4 mb-6">
+              <h4 className="font-semibold text-slate-700 mb-3 sm:mb-4 text-sm sm:text-base">Operational Expenditure (OPEX) Breakdown</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
                 {opexBreakdown.map((item, idx) => {
                   const percentage = teaData.total_opex_million_usd_per_year
                     ? (item.value / teaData.total_opex_million_usd_per_year * 100).toFixed(1)
@@ -761,11 +775,11 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
 
         {/* Financial Metrics Tab */}
         {activeTab === 'financial' && teaData && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-6">
+          <div className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               {/* Revenue & Profit */}
-              <div className="bg-emerald-50 rounded-xl p-6 border border-emerald-200">
-                <h5 className="font-semibold text-emerald-800 mb-4">Revenue & Profitability</h5>
+              <div className="bg-emerald-50 rounded-xl p-4 sm:p-6 border border-emerald-200">
+                <h5 className="font-semibold text-emerald-800 mb-3 sm:mb-4 text-sm sm:text-base">Revenue & Profitability</h5>
                 <div className="space-y-3">
                   <div className="flex justify-between">
                     <span className="text-slate-600">Annual Revenue</span>
@@ -795,8 +809,8 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
               </div>
 
               {/* Investment Metrics */}
-              <div className="bg-blue-50 rounded-xl p-6 border border-blue-200">
-                <h5 className="font-semibold text-blue-800 mb-4">Investment Metrics</h5>
+              <div className="bg-blue-50 rounded-xl p-4 sm:p-6 border border-blue-200">
+                <h5 className="font-semibold text-blue-800 mb-3 sm:mb-4 text-sm sm:text-base">Investment Metrics</h5>
                 <div className="space-y-3">
                   <div className="flex justify-between">
                     <span className="text-slate-600">Total CAPEX</span>
@@ -807,13 +821,13 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
                   <div className="flex justify-between">
                     <span className="text-slate-600">Payback Period</span>
                     <span className="font-bold text-blue-700">
-                      {teaData.payback_period_years?.toFixed(1) || '0.0'} years
+                      {formatPayback(teaData.payback_period_years).replace(' yrs', ' years') || '—'}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-600">IRR</span>
                     <span className="font-bold text-blue-700">
-                      {(teaData.internal_rate_of_return || 0) * 100}%
+                      {formatIRR(teaData.internal_rate_of_return)}
                     </span>
                   </div>
                   <div className="flex justify-between pt-2 border-t border-blue-300">
@@ -827,9 +841,9 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
             </div>
 
             {/* Production Economics */}
-            <div className="bg-slate-50 rounded-xl p-6 border border-slate-200">
-              <h5 className="font-semibold text-slate-800 mb-4">Production Economics</h5>
-              <div className="grid grid-cols-4 gap-4">
+            <div className="bg-slate-50 rounded-xl p-4 sm:p-6 border border-slate-200">
+              <h5 className="font-semibold text-slate-800 mb-3 sm:mb-4 text-sm sm:text-base">Production Economics</h5>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                 <div>
                   <div className="text-xs text-slate-600 mb-1">Capacity</div>
                   <div className="text-lg font-bold text-slate-800">

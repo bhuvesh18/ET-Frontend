@@ -56,8 +56,9 @@ export const ClinicalTrialsTest: React.FC = () => {
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             rows={2}
+            minLength={1}
             placeholder="e.g. Find new repurposing ideas for Metformin"
-            className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+            className="w-full min-h-[80px] max-h-[240px] resize-y overflow-y-auto box-border px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
           />
           <button
             onClick={handleSearch}

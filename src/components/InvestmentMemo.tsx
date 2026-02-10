@@ -4,11 +4,13 @@ import { FileText, TrendingUp, AlertTriangle, CheckCircle } from 'lucide-react';
 interface InvestmentMemoProps {
   reportContent: string;
   drugName?: string;
+  /** Therapeutic indication (e.g. "Paracetamol overdose") — shown as subtitle when present */
+  indication?: string | null;
   grading?: {
     overall_score?: number;
   };
-  /** Who generated the report: 'gemini' | 'groq' (when Gemini fails, Groq is used) */
-  reportGeneratedBy?: 'gemini' | 'groq';
+  /** Report date for header (e.g. "10/02/2026"). Defaults to current date. */
+  reportDate?: string | null;
 }
 
 // Moved outside to avoid recreation on every render
@@ -16,7 +18,9 @@ const getIconForSection = (text: string) => {
   const lower = text.toLowerCase();
   if (lower.includes('risk') || lower.includes('technical')) return <AlertTriangle className="text-amber-600" size={20} />;
   if (lower.includes('financial') || lower.includes('commercial')) return <TrendingUp className="text-emerald-600" size={20} />;
-  if (lower.includes('thesis') || lower.includes('executive')) return <FileText className="text-cyan-600" size={20} />;
+  if (lower.includes('market') && lower.includes('demand')) return <TrendingUp className="text-cyan-600" size={20} />;
+  if (lower.includes('thesis') || lower.includes('executive') || lower.includes('subject')) return <FileText className="text-cyan-600" size={20} />;
+  if (lower.includes('strategic') || lower.includes('recommendation')) return <CheckCircle className="text-emerald-600" size={20} />;
   return <CheckCircle className="text-slate-400" size={20} />;
 };
 
@@ -24,25 +28,42 @@ const getScoreColor = (score: number) => {
   if (score >= 0.8) return 'bg-emerald-100 text-emerald-800 border-emerald-200';
   if (score >= 0.6) return 'bg-amber-100 text-amber-800 border-amber-200';
   return 'bg-red-100 text-red-800 border-red-200';
-};
+}
 
-const SECTION_REGEX = /(?=\d\.|###|SECTION:)/g;
+/** Split on **SECTION NAME:** or 1. / ### / SECTION: style headers */
+const SECTION_REGEX = /(?=^\s*(?:\d\.\s+|###\s+|\*\*[^*]+\*\*:\s*|SECTION:\s*))/gm;
+
+/** Normalize report body: join line breaks between $ and amount, and similar number breaks */
+function normalizeReportBody(text: string): string {
+  return text
+    .replace(/\$\s*\n\s*/g, '$')
+    .replace(/(\d)\s*\n\s*(%|bar|years?|B|M)\b/gi, '$1$2')
+    .trim();
+}
 
 export const InvestmentMemo = memo<InvestmentMemoProps>(function InvestmentMemo({
   reportContent,
   drugName,
+  indication,
   grading,
-  reportGeneratedBy = 'gemini',
+  reportDate: reportDateProp,
 }) {
   const content = typeof reportContent === 'string' ? reportContent : '';
-  const sections = useMemo(
-    () => content.split(SECTION_REGEX).filter((s) => s.trim().length > 0),
-    [content]
+  const sections = useMemo(() => {
+    const parts = content.split(SECTION_REGEX).filter((s) => s.trim().length > 0);
+    return parts;
+  }, [content]);
+  const reportDate = useMemo(
+    () => reportDateProp ?? new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+    [reportDateProp]
   );
-  const reportDate = useMemo(() => new Date().toLocaleDateString(), [content]);
+  const displayTitle = drugName && drugName.trim() ? drugName.trim() : 'Pharmaceutical Asset';
+  const displaySubtitle = indication && indication.trim() && indication.trim() !== displayTitle
+    ? indication.trim()
+    : null;
 
   return (
-    <div className="bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden max-w-5xl mx-auto my-6 md:my-8 font-serif w-full">
+    <div className="bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden w-full my-6 md:my-8 font-serif">
       {/* Header acting as a "Letterhead" */}
       <div className="bg-slate-900 text-white p-4 sm:p-6 md:p-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 p-20 sm:p-32 bg-cyan-500 rounded-full mix-blend-overlay opacity-20 transform translate-x-1/2 -translate-y-1/2"></div>
@@ -50,7 +71,10 @@ export const InvestmentMemo = memo<InvestmentMemoProps>(function InvestmentMemo(
         <div className="relative z-10 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
           <div className="min-w-0">
             <div className="text-[10px] sm:text-xs font-bold tracking-[0.2em] text-cyan-200 uppercase mb-1 sm:mb-2">Confidential Investment Memorandum</div>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold font-sans tracking-tight mb-1 truncate">{drugName || 'Pharmaceutical Asset'}</h1>
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold font-sans tracking-tight mb-0.5 truncate">{displayTitle}</h1>
+            {displaySubtitle && (
+              <p className="text-slate-300 text-sm sm:text-base font-medium mb-1 truncate">{displaySubtitle}</p>
+            )}
             <p className="text-slate-400 text-xs sm:text-sm">
               Automated Due Diligence Report • {reportDate}
             </p>
@@ -79,36 +103,32 @@ export const InvestmentMemo = memo<InvestmentMemoProps>(function InvestmentMemo(
         {sections.length > 0 ? (
           sections.map((section, idx) => {
             const lines = section.trim().split('\n');
-            const title = lines[0];
+            const rawTitle = lines[0] ?? '';
             const body = lines.slice(1).join('\n');
+            const title = rawTitle.replace(/^\s*\*\*|\*\*:\s*$/g, '').replace(/[*#]/g, '').trim();
 
             return (
               <section key={idx} className="relative pl-5 sm:pl-8 border-l-2 border-slate-100 hover:border-cyan-500 transition-colors">
                 <div className="absolute -left-[11px] top-0 bg-white p-1">
-                  {getIconForSection(title ?? '')}
+                  {getIconForSection(rawTitle)}
                 </div>
-                <h3 className="text-lg font-bold font-sans text-slate-900 mb-4 uppercase tracking-wide">{title.replace(/[*#]/g, '')}</h3>
-                <div className="prose prose-slate max-w-none text-slate-600 leading-relaxed whitespace-pre-line">
-                  {body}
+                <h3 className="text-base sm:text-lg font-bold font-sans text-slate-900 mb-3 uppercase tracking-wide">{title || 'Section'}</h3>
+                <div className="prose prose-slate max-w-none text-slate-600 leading-relaxed whitespace-pre-line break-words">
+                  {normalizeReportBody(body)}
                 </div>
               </section>
             );
           })
         ) : (
-          <div className="prose prose-slate max-w-none text-slate-600 leading-relaxed whitespace-pre-wrap">
-            {content}
+          <div className="prose prose-slate max-w-none text-slate-600 leading-relaxed whitespace-pre-wrap break-words">
+            {normalizeReportBody(content)}
           </div>
         )}
       </div>
 
       {/* Footer */}
       <div className="bg-slate-50 p-4 sm:p-6 text-center border-t border-slate-200 space-y-1">
-        <p className="text-[10px] text-slate-400 uppercase tracking-widest">Generated by EY PharmAI • Strategic Intelligence Engine</p>
-        {reportGeneratedBy && (
-          <p className="text-xs text-slate-500">
-            Report generated by <strong className={reportGeneratedBy === 'groq' ? 'text-amber-700' : 'text-cyan-700'}>{reportGeneratedBy === 'groq' ? 'Groq' : 'Gemini'}</strong>
-          </p>
-        )}
+        <p className="text-[10px] text-slate-400 uppercase tracking-widest">Generated by PharmAI • Strategic Intelligence Engine</p>
       </div>
     </div>
   );

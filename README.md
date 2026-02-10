@@ -1,6 +1,6 @@
 # PharmAI - Frontend Application
 
-React-based frontend application for the EY PharmAI pharmaceutical analysis platform, built with Vite for fast development and optimized builds.
+React-based frontend application for the PharmAI pharmaceutical analysis platform, built with Vite for fast development and optimized builds.
 
 ## 🚀 Quick Start
 
