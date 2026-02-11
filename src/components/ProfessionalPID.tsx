@@ -450,17 +450,17 @@ export const ProfessionalPID: React.FC<ProfessionalPIDProps> = ({ pidData, teaDa
   };
 
   return (
-    <div ref={containerRef} id="pid-diagram-section" className="print-pid-only flex flex-col h-full bg-slate-50 border border-slate-200 rounded-xl overflow-hidden shadow-sm font-sans">
+    <div ref={containerRef} id="pid-diagram-section" className="print-pid-only flex flex-col h-full bg-slate-50 border border-slate-200 rounded-xl shadow-sm font-sans">
       <style>{flowAnimationStyles}</style>
       
-      {/* Header Toolbar - matches site section title style */}
-      <div className="px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 z-20">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      {/* Header Toolbar - rounded-t-xl and overflow-visible so info icon is never clipped by container */}
+      <div className="px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 z-20 overflow-visible rounded-t-xl">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 overflow-visible">
           <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600 shrink-0">
             <Settings size={16} className="sm:w-[18px] sm:h-[18px]" />
           </span>
-          <div className="relative min-w-0 flex-1">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="relative min-w-0 flex-1 overflow-visible pr-3">
+            <div className="flex items-center gap-2 min-w-0 overflow-visible">
               <h2 className="text-base sm:text-lg font-bold text-slate-800 truncate min-w-0">Process Diagram</h2>
               <ProcessDiagramInfoButton />
             </div>
@@ -496,7 +496,7 @@ export const ProfessionalPID: React.FC<ProfessionalPIDProps> = ({ pidData, teaDa
       {/* Main Canvas Area */}
       <div 
         ref={canvasRef}
-        className="flex-1 overflow-auto relative bg-slate-50"
+        className="flex-1 overflow-auto relative bg-slate-50 rounded-b-xl"
         style={{
           backgroundImage: 'linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px)',
           backgroundSize: '20px 20px'
@@ -636,7 +636,7 @@ export const ProfessionalPID: React.FC<ProfessionalPIDProps> = ({ pidData, teaDa
 
       {/* Process Parameters - separate section below diagram (not overlay) */}
       {(pidData?.reactor || pidData?.process_conditions || pidData?.material_handling) && (
-        <div className="border-t border-slate-200 bg-white">
+        <div className="border-t border-slate-200 bg-white rounded-b-xl">
           <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-3">
             <span className="w-8 h-8 rounded-lg bg-cyan-100 flex items-center justify-center text-cyan-600">
               <Info size={18} />
