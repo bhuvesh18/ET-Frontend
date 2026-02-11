@@ -30,12 +30,17 @@ const getScoreColor = (score: number) => {
   return 'bg-red-100 text-red-800 border-red-200';
 }
 
-/** Split on **SECTION NAME:** or 1. / ### / SECTION: style headers */
-const SECTION_REGEX = /(?=^\s*(?:\d\.\s+|###\s+|\*\*[^*]+\*\*:\s*|SECTION:\s*))/gm;
+/** Split on **SECTION NAME:** or 1. / ### / SECTION: / RECOMMENDATIONS: style headers */
+const SECTION_REGEX = /(?=^\s*(?:\d\.\s+|###\s+|\*\*[^*]+\*\*:\s*|SECTION:\s*|(?:\*\*)?\s*RECOMMENDATIONS\s*(?:\*\*)?\s*:\s*))/gim;
 
 /** Strip markdown **bold** from text */
 function stripMarkdownBold(text: string): string {
   return text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*\*/g, '').trim();
+}
+
+/** Strip HTML tags (e.g. <strong>, <b>) so body is plain text only */
+function stripHtml(text: string): string {
+  return text.replace(/<[^>]+>/g, '').trim();
 }
 
 /** Remove Recommendation date line (e.g. "Recommendation date: February 11, 2026") */
@@ -43,13 +48,47 @@ function removeRecommendationDate(text: string): string {
   return text.replace(/\n?\s*Recommendation\s+date\s*:\s*[^\n]+/gi, '').trim();
 }
 
-/** Normalize report body: join line breaks, strip stray **, remove recommendation date, fix $/number breaks */
+/** Remove payback when it is 0 (e.g. "payback 0.0 years", "; payback 0 years", etc.) */
+function removeZeroPayback(text: string): string {
+  return text
+    .replace(/[,;]?\s*payback\s+0(\.0)?\s*years?[,;]?/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s*,\s*,/g, ',')
+    .trim();
+}
+
+/** Normalize report body: strip HTML, markdown bold, recommendation date and zero payback, fix $/number breaks */
 function normalizeReportBody(text: string): string {
-  return removeRecommendationDate(stripMarkdownBold(
+  return removeZeroPayback(removeRecommendationDate(stripHtml(stripMarkdownBold(
     text
       .replace(/\$\s*\n\s*/g, '$')
       .replace(/(\d)\s*\n\s*(%|bar|years?|B|M)\b/gi, '$1$2')
-  ));
+  ))));
+}
+
+/** Convert ALL CAPS or UPPERCASE line to sentence case for simpler reading */
+function toSentenceCase(line: string): string {
+  const t = line.trim();
+  if (t.length <= 1) return t;
+  if (t !== t.toUpperCase()) return t; // already mixed case, leave as-is
+  return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+}
+
+/** Section display order for consistent flow (earlier in list = higher in doc) */
+const SECTION_ORDER = [
+  'subject',
+  'executive thesis',
+  'market demand',
+  'technical',
+  'financial',
+  'strategic recommendation',
+  'recommendations',
+];
+
+function getSectionOrder(title: string): number {
+  const lower = title.toLowerCase();
+  const idx = SECTION_ORDER.findIndex((key) => lower.includes(key));
+  return idx >= 0 ? idx : SECTION_ORDER.length;
 }
 
 export const InvestmentMemo = memo<InvestmentMemoProps>(function InvestmentMemo({
@@ -68,7 +107,12 @@ export const InvestmentMemo = memo<InvestmentMemoProps>(function InvestmentMemo(
       if (title.includes('recommendation date')) return false;
       return true;
     });
-    return filtered;
+    // Sort into logical order: Subject → Thesis → Market → Technical → Financial → Strategic → Recommendations
+    return [...filtered].sort((a, b) => {
+      const titleA = (a.trim().split('\n')[0] ?? '').replace(/^\s*\*\*|\*\*:\s*$/g, '').trim();
+      const titleB = (b.trim().split('\n')[0] ?? '').replace(/^\s*\*\*|\*\*:\s*$/g, '').trim();
+      return getSectionOrder(titleA) - getSectionOrder(titleB);
+    });
   }, [content]);
   const reportDate = useMemo(
     () => reportDateProp ?? new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }),
@@ -115,29 +159,82 @@ export const InvestmentMemo = memo<InvestmentMemoProps>(function InvestmentMemo(
         </div>
       </div>
 
-      {/* Content Body */}
-      <div className="p-4 sm:p-6 md:p-10 space-y-8 md:space-y-10 bg-white">
+      {/* Content Body — only headings bold; all body text plain */}
+      <div className="p-4 sm:p-6 md:p-10 space-y-8 md:space-y-10 bg-white font-normal">
         {sections.length > 0 ? (
           sections.map((section, idx) => {
             const lines = section.trim().split('\n');
             const rawTitle = lines[0] ?? '';
             const body = lines.slice(1).join('\n');
             const title = stripMarkdownBold(rawTitle).replace(/[*#]/g, '').trim() || 'Section';
+            const stepNum = idx + 1;
+            const normalizedBody = normalizeReportBody(body);
+            const bodyLines = normalizedBody.split('\n').filter((l) => l.trim());
+            const looksLikeList = bodyLines.length >= 2 && /^\s*\d+\.\s+/.test(bodyLines[0]) && /^\s*\d+\.\s+/.test(bodyLines[1]);
+            const isRecommendationsSection = title.toLowerCase().includes('recommendations');
+            const isOnlyRecommendations = /^\s*(?:\*\*)?\s*recommendations\s*(?:\*\*)?\s*:\s*$/i.test(title) || title.toLowerCase().trim() === 'recommendations:';
+            // If body starts with "RECOMMENDATIONS:" then list (embedded in e.g. STRATEGIC RECOMMENDATION section), show RECOMMENDATIONS as same bold heading then list
+            const firstLinePlain = bodyLines[0] ? stripMarkdownBold(bodyLines[0]).replace(/[*#]/g, '').trim().toLowerCase() : '';
+            const bodyStartsWithRecommendationsThenList = bodyLines.length >= 2 && firstLinePlain === 'recommendations:' && /^\s*\d+\.\s+/.test(bodyLines[1]);
+            const listStartIdx = bodyStartsWithRecommendationsThenList ? 1 : 0;
+            const listLines = bodyStartsWithRecommendationsThenList ? bodyLines.slice(1) : bodyLines;
+            const showRecommendationsSubheading = bodyStartsWithRecommendationsThenList;
+            const listLooksLikeList = listLines.length >= 2 && /^\s*\d+\.\s+/.test(listLines[0]) && /^\s*\d+\.\s+/.test(listLines[1]);
+
+            const sectionHeadingClass = 'text-lg sm:text-xl font-extrabold font-sans text-slate-900 uppercase tracking-tight flex-1';
 
             return (
-              <section key={idx} className="relative pl-5 sm:pl-8 border-l-2 border-slate-100 hover:border-cyan-500 transition-colors">
-                <div className="absolute -left-[11px] top-0 bg-white p-1">
-                  {getIconForSection(rawTitle)}
+              <section key={idx} className="relative pl-6 sm:pl-10 border-l-4 border-cyan-200 hover:border-cyan-500 transition-colors bg-slate-50/50 rounded-r-lg py-4 pr-4 sm:py-5 sm:pr-5">
+                <div className="absolute -left-[15px] top-6 bg-white p-0.5 rounded-full border-2 border-cyan-500 shadow-sm z-10">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-cyan-600 text-xs font-black text-white">
+                    {stepNum}
+                  </span>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold font-sans text-slate-900 mb-3 uppercase tracking-wide">{title}</h3>
-                <div className="prose prose-slate max-w-none text-slate-600 leading-relaxed whitespace-pre-line break-words">
-                  {normalizeReportBody(body)}
+                <div className="flex items-start gap-3 mb-3">
+                  <h3 className={sectionHeadingClass}>{title}</h3>
+                  <span className="shrink-0 mt-0.5">{getIconForSection(rawTitle)}</span>
                 </div>
+                {showRecommendationsSubheading ? (
+                  <>
+                    <h3 className={`${sectionHeadingClass} mb-3 mt-4`}>RECOMMENDATIONS</h3>
+                    {listLooksLikeList && (
+                      <ol className="list-decimal list-inside space-y-2 leading-relaxed break-words text-slate-900 font-extrabold text-base sm:text-lg tracking-tight">
+                        {listLines.map((line, i) => {
+                          const match = line.match(/^\s*(\d+)\.\s+(.*)$/);
+                          const label = match ? match[1] : '';
+                          const rest = match ? toSentenceCase(match[2].trim()) : toSentenceCase(line.trim());
+                          return (
+                            <li key={i} className="pl-1 font-extrabold">
+                              {label}. {rest}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    )}
+                  </>
+                ) : looksLikeList ? (
+                  <ol className={`list-decimal list-inside space-y-2 leading-relaxed break-words ${isRecommendationsSection || isOnlyRecommendations ? 'text-slate-900 font-extrabold text-base sm:text-lg tracking-tight' : 'text-slate-600 font-normal [&_*]:font-normal'}`}>
+                    {bodyLines.map((line, i) => {
+                      const match = line.match(/^\s*(\d+)\.\s+(.*)$/);
+                      const label = match ? match[1] : '';
+                      const rest = match ? toSentenceCase(match[2].trim()) : toSentenceCase(line.trim());
+                      return (
+                        <li key={i} className={isRecommendationsSection || isOnlyRecommendations ? 'pl-1 font-extrabold' : 'pl-1 font-normal'}>
+                          {label}. {rest}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                ) : (
+                  <div className="max-w-none text-slate-600 leading-relaxed whitespace-pre-line break-words font-normal [&_*]:font-normal text-[15px]">
+                    {normalizedBody}
+                  </div>
+                )}
               </section>
             );
           })
         ) : (
-          <div className="prose prose-slate max-w-none text-slate-600 leading-relaxed whitespace-pre-wrap break-words">
+          <div className="max-w-none text-slate-600 leading-relaxed whitespace-pre-wrap break-words font-normal [&_*]:font-normal">
             {normalizeReportBody(content)}
           </div>
         )}

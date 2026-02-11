@@ -47,9 +47,11 @@ function formatPayback(val: number | undefined | null): string {
   return `${val.toFixed(1)} yrs`;
 }
 
-/** True if payback should be shown (non-zero, computed). */
+/** True if payback should be shown (non-zero, computed). Hide when 0 or missing. */
 function shouldShowPayback(val: number | undefined | null): boolean {
-  return val != null && !Number.isNaN(val) && val > 0;
+  if (val == null) return false;
+  const n = Number(val);
+  return !Number.isNaN(n) && n > 0;
 }
 
 /** True if IRR should be shown (not 100%, which often indicates invalid/uncomputed). */
