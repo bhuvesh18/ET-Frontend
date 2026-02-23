@@ -393,6 +393,7 @@ export const Dashboard: React.FC = () => {
               <CompetitorIntelligenceCard
                 costPerKgUsd={result.tea_data?.cost_per_kg_usd}
                 drugName={result.query_context?.drug}
+                marketPriceUsdPerKg={result.visual_data?.market_data?.typical_api_price_usd_per_kg}
               />
 
               {/* Advanced TEA Section - UPDATED with detailed PID-based analysis */}

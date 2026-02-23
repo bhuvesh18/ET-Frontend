@@ -41,17 +41,11 @@ function formatIRR(val: number | undefined | null): string {
   return `${Math.min(99.9, pct).toFixed(1)}%`;
 }
 
-/** Format payback years: show — when missing or zero (often means not computed). */
-function formatPayback(val: number | undefined | null): string {
-  if (val == null || Number.isNaN(val) || val <= 0) return '—';
-  return `${val.toFixed(1)} yrs`;
-}
-
-/** True if payback should be shown (non-zero, computed). Hide when 0 or missing. */
-function shouldShowPayback(val: number | undefined | null): boolean {
-  if (val == null) return false;
-  const n = Number(val);
-  return !Number.isNaN(n) && n > 0;
+/** Format NPV: show — when missing; otherwise show value (e.g. $12.50M or −$5.00M). */
+function formatNPV(npv: number | undefined | null): string {
+  if (npv == null || Number.isNaN(npv)) return '—';
+  const sign = npv >= 0 ? '' : '−';
+  return `${sign}$${Math.abs(npv).toFixed(2)}M`;
 }
 
 /** True if IRR should be shown (not 100%, which often indicates invalid/uncomputed). */
@@ -631,14 +625,6 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
                   </div>
                 </div>
               )}
-              {teaData && shouldShowPayback(teaData.payback_period_years) && (
-                <div className="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-200">
-                  <div className="text-xs text-slate-600 font-semibold mb-0.5 sm:mb-1">Payback Period</div>
-                  <div className="text-base sm:text-xl font-bold text-slate-800">
-                    {formatPayback(teaData.payback_period_years)}
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Revenue Projection Chart */}
@@ -836,14 +822,6 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
                       ${teaData.total_capex_million_usd?.toFixed(2) || '0.00'}M
                     </span>
                   </div>
-                  {shouldShowPayback(teaData.payback_period_years) && (
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Payback Period</span>
-                      <span className="font-bold text-blue-700">
-                        {formatPayback(teaData.payback_period_years).replace(' yrs', ' years')}
-                      </span>
-                    </div>
-                  )}
                   {shouldShowIRR(teaData.internal_rate_of_return) && (
                     <div className="flex justify-between">
                       <span className="text-slate-600">IRR</span>
@@ -855,7 +833,7 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
                   <div className="flex justify-between pt-2 border-t border-blue-300">
                     <span className="text-slate-700 font-semibold">NPV (10% discount)</span>
                     <span className="font-bold text-blue-800">
-                      ${teaData.net_present_value_million_usd?.toFixed(2) || '0.00'}M
+                      {formatNPV(teaData.net_present_value_million_usd)}
                     </span>
                   </div>
                 </div>

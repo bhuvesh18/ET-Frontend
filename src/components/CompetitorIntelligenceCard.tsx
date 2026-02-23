@@ -6,18 +6,27 @@ interface CompetitorIntelligenceProps {
   costPerKgUsd?: number | null;
   /** Drug/molecule name for context */
   drugName?: string | null;
+  /** Market price (bulk API) from IQVIA/LLM when available; overrides mock */
+  marketPriceUsdPerKg?: number | null;
 }
 
-// Mock market prices (e.g. Cipla, Dr. Reddy's) — in production from pricing API
+// Fallback market prices when API does not provide typical_api_price_usd_per_kg
 const MOCK_COMPETITORS: Record<string, { priceUsdPerKg: number; label: string }> = {
-  default: { priceUsdPerKg: 42, label: 'Market (Cipla / Dr. Reddy\'s proxy)' },
+  default: { priceUsdPerKg: 42, label: 'Market (generic benchmark)' },
+  metformin: { priceUsdPerKg: 18, label: 'Market (bulk API benchmark)' },
   roflumilast: { priceUsdPerKg: 38, label: 'Market (generic benchmark)' },
   paracetamol: { priceUsdPerKg: 8, label: 'Market (commodity)' },
   ibuprofen: { priceUsdPerKg: 12, label: 'Market (OTC benchmark)' },
   aspirin: { priceUsdPerKg: 6, label: 'Market (commodity)' },
 };
 
-function getMarketPrice(drugName?: string | null): { priceUsdPerKg: number; label: string } {
+function getMarketPrice(
+  drugName?: string | null,
+  fromApi?: number | null
+): { priceUsdPerKg: number; label: string } {
+  if (typeof fromApi === 'number' && fromApi > 0) {
+    return { priceUsdPerKg: fromApi, label: 'Market' };
+  }
   if (!drugName?.trim()) return MOCK_COMPETITORS.default;
   const key = drugName.toLowerCase().replace(/\s+/g, '');
   for (const [k, v] of Object.entries(MOCK_COMPETITORS)) {
@@ -29,10 +38,11 @@ function getMarketPrice(drugName?: string | null): { priceUsdPerKg: number; labe
 export const CompetitorIntelligenceCard: React.FC<CompetitorIntelligenceProps> = ({
   costPerKgUsd,
   drugName,
+  marketPriceUsdPerKg,
 }) => {
   if (costPerKgUsd == null || costPerKgUsd <= 0) return null;
 
-  const market = getMarketPrice(drugName);
+  const market = getMarketPrice(drugName, marketPriceUsdPerKg);
   const marketPrice = market.priceUsdPerKg;
   const diff = costPerKgUsd - marketPrice;
   const isCompetitive = diff <= 0;
