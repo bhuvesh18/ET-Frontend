@@ -541,8 +541,30 @@ interface TeaProps {
   };
 }
 
+/** Derive revenue projection array from teaData when visualData.revenue_projection is empty */
+function deriveRevenueProjection(teaData: TeaProps['teaData'], visualData: TeaProps['visualData']): Array<{ year: string; revenue: number; cost: number; profit?: number }> {
+  const existing = visualData?.revenue_projection;
+  if (Array.isArray(existing) && existing.length > 0) return existing;
+  if (!teaData) return [];
+  const rev = teaData.revenue_million_usd_per_year ?? 0;
+  const cost = teaData.total_opex_million_usd_per_year ?? 0;
+  const profit = teaData.gross_profit_million_usd_per_year ?? rev - cost;
+  const baseYear = new Date().getFullYear();
+  return Array.from({ length: 5 }, (_, i) => ({
+    year: String(baseYear + i),
+    revenue: Math.round(rev * (1 + i * 0.05) * 100) / 100,
+    cost: Math.round(cost * (1 + i * 0.02) * 100) / 100,
+    profit: Math.round((rev * (1 + i * 0.05) - cost * (1 + i * 0.02)) * 100) / 100,
+  }));
+}
+
 export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'capex' | 'opex' | 'financial'>('overview');
+
+  const revenueProjection = React.useMemo(
+    () => deriveRevenueProjection(teaData, visualData),
+    [teaData, visualData]
+  );
 
   // Calculate CAPEX breakdown percentages
   const capexBreakdown = teaData ? [
@@ -632,7 +654,7 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
               <h4 className="font-semibold text-slate-700 mb-2 sm:mb-3 text-sm sm:text-base">Revenue & Cost Projection</h4>
               <div className="h-[220px] sm:h-[300px] min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={visualData.revenue_projection || []}>
+                  <AreaChart data={revenueProjection} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
@@ -649,7 +671,7 @@ export const TeaSection: React.FC<TeaProps> = ({ visualData, teaData }) => {
                     <Tooltip />
                     <Area type="monotone" dataKey="revenue" stroke="#10b981" fill="url(#colorRev)" />
                     <Area type="monotone" dataKey="cost" stroke="#ef4444" fill="url(#colorCost)" />
-                    {visualData.revenue_projection?.[0]?.profit && (
+                    {revenueProjection[0]?.profit != null && (
                       <Line type="monotone" dataKey="profit" stroke="#06b6d4" strokeWidth={2} />
                     )}
                   </AreaChart>

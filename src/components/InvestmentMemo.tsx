@@ -74,21 +74,24 @@ function toSentenceCase(line: string): string {
   return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
 }
 
-/** Section display order for consistent flow (earlier in list = higher in doc) */
-const SECTION_ORDER = [
-  'subject',
-  'executive thesis',
-  'market demand',
-  'technical',
-  'financial',
-  'strategic recommendation',
-  'recommendations',
+/** Section display order: each group lists keywords that identify that section (first match wins). */
+const SECTION_ORDER: string[][] = [
+  ['subject', 'investment committee', 'memorandum', 'for:', 'date', 'author', 'confidential'],
+  ['executive thesis', "why now", 'thesis'],
+  ['market demand', 'market demand'],
+  ['technical', 'operational risk', 'operational risks'],
+  ['financial outlook', 'financial'],
+  ['strategic recommendation', 'strategic'],
+  ['recommendations'],
+  ['conclusion'],
 ];
 
 function getSectionOrder(title: string): number {
-  const lower = title.toLowerCase();
-  const idx = SECTION_ORDER.findIndex((key) => lower.includes(key));
-  return idx >= 0 ? idx : SECTION_ORDER.length;
+  const lower = title.toLowerCase().trim();
+  for (let i = 0; i < SECTION_ORDER.length; i++) {
+    if (SECTION_ORDER[i].some((key) => lower.includes(key))) return i;
+  }
+  return SECTION_ORDER.length;
 }
 
 export const InvestmentMemo = memo<InvestmentMemoProps>(function InvestmentMemo({

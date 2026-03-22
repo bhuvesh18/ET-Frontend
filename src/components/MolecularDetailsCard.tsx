@@ -53,7 +53,10 @@ export const MolecularDetailsCard: React.FC<MolecularDetailsCardProps> = ({
   const name = data?.molecular_name?.trim() || fallbackName?.trim() || 'Molecule';
   const family = data?.molecular_family?.trim() || '—';
   const weight = data?.molecular_weight_g_per_mol;
-  const imageUrl = data?.structure_image_url && !imageError ? data.structure_image_url : null;
+  // Use backend URL, or construct PubChem URL when we have drug name (fallback for cached results)
+  const backendUrl = data?.structure_image_url;
+  const pubchemFallback = name && name !== 'Molecule' ? `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name)}/PNG?image_size=400x400` : null;
+  const imageUrl = backendUrl && !imageError ? backendUrl : pubchemFallback && !imageError ? pubchemFallback : null;
 
   if (!data && !fallbackName?.trim()) return null;
 

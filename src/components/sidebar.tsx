@@ -48,7 +48,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNe
       {/* Mobile overlay: tap to close drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          className="fixed inset-0 z-40 bg-black/50 md:hidden print:hidden"
           aria-hidden
           onClick={onMobileClose}
         />
@@ -59,6 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ history, onSelectHistory, onNe
           transition-all duration-300 ease-in-out
           w-80 max-w-[85vw] transform ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
           md:translate-x-0 md:max-w-none md:shadow-lg ${isMinimized ? 'md:w-16' : 'md:w-80'}
+          print:hidden
         `}
       >
       {/* Header */}

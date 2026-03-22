@@ -226,11 +226,11 @@ export const Dashboard: React.FC = () => {
         onMobileClose={() => setSidebarMobileOpen(false)}
       />
 
-      <div className={`min-h-screen flex flex-col relative transition-all duration-300 ${sidebarMinimized ? 'md:ml-16' : 'md:ml-80'}`}>
+      <div className={`min-h-screen flex flex-col relative transition-all duration-300 ${sidebarMinimized ? 'md:ml-16' : 'md:ml-80'} print:ml-0`}>
         
-        {/* Fixed Header — hamburger on mobile, logo and actions */}
+        {/* Fixed Header — hamburger on mobile, logo and actions; hidden when printing / Save as PDF */}
         <header 
-          className={`fixed top-0 left-0 right-0 h-16 bg-white z-40 flex items-center justify-between md:justify-end gap-3 px-4 md:px-8 md:pr-8 transition-all duration-300 border-b border-slate-200 ${sidebarMinimized ? 'md:left-16' : 'md:left-80'}`}
+          className={`fixed top-0 left-0 right-0 h-16 bg-white z-40 flex items-center justify-between md:justify-end gap-3 px-4 md:px-8 md:pr-8 transition-all duration-300 border-b border-slate-200 ${sidebarMinimized ? 'md:left-16' : 'md:left-80'} print:hidden`}
         >
           <button
             type="button"

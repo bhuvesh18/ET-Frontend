@@ -39,10 +39,10 @@ export const ClinicalTrialsTest: React.FC = () => {
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center gap-4 mb-6">
           <Link
-            to="/dash"
+            to="/search"
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700"
           >
-            ← Back to Dashboard
+            ← Back to Drug Search
           </Link>
           <h1 className="text-2xl font-bold text-slate-800">ClinicalTrials.gov Test</h1>
         </div>

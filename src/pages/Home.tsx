@@ -314,24 +314,34 @@ export const Home: React.FC = () => {
             AI-powered pharmaceutical intelligence for market analysis, patent landscape, and manufacturing feasibility.
           </p>
 
-          {/* Explore button */}
-          <button
-            type="button"
-            onClick={() => navigate('/dash')}
-            className={`
-              group relative inline-flex items-center gap-3 px-10 py-4 rounded-2xl font-bold text-white text-lg
-              bg-gradient-to-r from-cyan-600 to-teal-600 shadow-lg shadow-cyan-500/35
-              hover:shadow-xl hover:shadow-cyan-500/45 hover:scale-105 active:scale-[0.98]
-              transition-all duration-300 overflow-hidden
-              ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
-            `}
-            style={{ transitionDelay: '400ms' }}
-          >
-            <span className="relative z-10">Explore</span>
-            <i className="fas fa-arrow-right text-lg relative z-10 group-hover:translate-x-1 transition-transform" />
-            {/* Shine effect on hover */}
-            <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-          </button>
+          {/* CTA buttons */}
+          <div className={`flex flex-wrap justify-center gap-4 transition-all duration-1000 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ transitionDelay: '400ms' }}>
+            <button
+              type="button"
+              onClick={() => navigate('/chat')}
+              className="group relative inline-flex items-center gap-3 px-10 py-4 rounded-2xl font-bold text-white text-lg bg-gradient-to-r from-cyan-600 to-teal-600 shadow-lg shadow-cyan-500/35 hover:shadow-xl hover:shadow-cyan-500/45 hover:scale-105 active:scale-[0.98] transition-all duration-300 overflow-hidden"
+            >
+              <span className="relative z-10">AI Assistant</span>
+              <i className="fas fa-comment-dots text-lg relative z-10 group-hover:translate-x-1 transition-transform" />
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/search')}
+              className="group relative inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-slate-700 text-lg bg-white/80 border border-slate-200 shadow-md hover:shadow-lg hover:scale-105 active:scale-[0.98] transition-all duration-300"
+            >
+              <span>Drug Search</span>
+              <i className="fas fa-search text-lg group-hover:translate-x-1 transition-transform" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/dashboard')}
+              className="group relative inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-slate-700 text-lg bg-white/80 border border-slate-200 shadow-md hover:shadow-lg hover:scale-105 active:scale-[0.98] transition-all duration-300"
+            >
+              <span>Dashboard</span>
+              <i className="fas fa-arrow-right text-lg group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
         </div>
 
         {/* Bottom decorative pill / features hint */}
@@ -341,16 +351,24 @@ export const Home: React.FC = () => {
           }`}
         >
           <span className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-slate-200/80 shadow-sm backdrop-blur-sm">
+            <i className="fas fa-robot text-cyan-500" />
+            AI Chat Assistant
+          </span>
+          <span className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-slate-200/80 shadow-sm backdrop-blur-sm">
+            <i className="fas fa-search text-teal-500" />
+            Unified drug search report
+          </span>
+          <span className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-slate-200/80 shadow-sm backdrop-blur-sm">
             <i className="fas fa-chart-line text-cyan-500" />
-            Market Intelligence
+            4D Composite Scoring
           </span>
           <span className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-slate-200/80 shadow-sm backdrop-blur-sm">
             <i className="fas fa-flask text-teal-500" />
-            Process Design
+            Process Design & TEA
           </span>
           <span className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-slate-200/80 shadow-sm backdrop-blur-sm">
             <i className="fas fa-file-contract text-cyan-600" />
-            Investment Memos
+            Drug Comparison
           </span>
         </div>
       </div>

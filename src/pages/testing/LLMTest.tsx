@@ -87,8 +87,8 @@ export const LLMTest: React.FC = () => {
     <div className="min-h-screen bg-slate-50 p-6">
       <div className="max-w-2xl mx-auto">
         <div className="mb-4">
-          <Link to="/dash" className="text-sm font-medium text-slate-600 hover:text-blue-600">
-            ← Back to Dashboard
+          <Link to="/search" className="text-sm font-medium text-slate-600 hover:text-blue-600">
+            ← Back to Drug Search
           </Link>
         </div>
         <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 mb-6">

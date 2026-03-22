@@ -175,8 +175,8 @@ export const GeminiTest: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-8">
       <div className="max-w-4xl mx-auto">
         <div className="mb-4">
-          <Link to="/dash" className="text-sm font-medium text-slate-600 hover:text-blue-600">
-            ← Back to Dashboard
+          <Link to="/search" className="text-sm font-medium text-slate-600 hover:text-blue-600">
+            ← Back to Drug Search
           </Link>
         </div>
         {/* Header */}
