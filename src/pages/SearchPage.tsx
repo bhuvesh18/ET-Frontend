@@ -7,11 +7,11 @@ import {
 import { useSearch } from '../hooks/useSearch';
 import useAppStore from '../store';
 import { useSearchParams } from 'react-router-dom';
-import { EY_AGENT_GROUPS, AGENTS } from '../utils/constants';
+import { ET_AGENT_GROUPS, AGENTS } from '../utils/constants';
 import { formatDuration } from '../utils/formatters';
 import Card from '../components/common/Card';
 
-const AGENT_GROUP_ENTRIES = Object.entries(EY_AGENT_GROUPS) as [string, typeof EY_AGENT_GROUPS[string]][];
+const AGENT_GROUP_ENTRIES = Object.entries(ET_AGENT_GROUPS) as [string, typeof ET_AGENT_GROUPS[string]][];
 
 const GROUP_ICONS: Record<string, typeof TrendingUp> = {
   TrendingUp, Globe, FileText, Stethoscope, Database, BookOpen, Cog, Calculator, MapPin, FileStack,
@@ -222,7 +222,7 @@ const SearchPage: React.FC = () => {
             <div className="text-center mb-6">
               <h2 className="text-lg font-semibold text-slate-900 mb-1">Multi-Agent Intelligence Pipeline</h2>
               <p className="text-sm text-slate-500">
-                {AGENT_GROUP_ENTRIES.length} EY agent groups orchestrating {AGENTS.length} specialized agents
+                {AGENT_GROUP_ENTRIES.length} ET agent groups orchestrating {AGENTS.length} specialized agents
               </p>
             </div>
 

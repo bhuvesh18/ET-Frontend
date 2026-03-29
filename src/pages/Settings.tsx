@@ -57,7 +57,7 @@ const Settings: React.FC = () => {
               {user?.name || 'PharmAI User'}
             </h3>
             <p className="text-sm text-slate-600 truncate">
-              {user?.email || 'user@pharmai.ey.com'}
+              {user?.email || 'user@pharmai.et.com'}
             </p>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200">
@@ -119,7 +119,7 @@ const Settings: React.FC = () => {
       {/* Version Footer */}
       <div className="text-center pt-4 pb-8">
         <p className="text-xs text-slate-500">
-          PharmAI Platform &middot; v3.1.0 &middot; EY Pharmaceutical Intelligence
+          PharmAI Platform &middot; v3.1.0 &middot; ET Pharmaceutical Intelligence
         </p>
       </div>
 

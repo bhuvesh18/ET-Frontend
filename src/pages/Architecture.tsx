@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import Card from '../components/common/Card';
 import Badge from '../components/common/Badge';
-import { EY_AGENT_GROUPS, DIMENSION_CONFIG, AGENTS } from '../utils/constants';
+import { ET_AGENT_GROUPS, DIMENSION_CONFIG, AGENTS } from '../utils/constants';
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   GitBranch: <GitBranch className="w-5 h-5" />,
@@ -27,13 +27,13 @@ const SYSTEM_HIGHLIGHTS = [
   { label: 'AI Agents', value: `${AGENTS.length}`, icon: 'Cpu', color: 'text-blue-400' },
   { label: '4D Scoring', value: '4 Dimensions', icon: 'Layers', color: 'text-cyan-700' },
   { label: 'Orchestrator', value: 'LangGraph', icon: 'GitBranch', color: 'text-emerald-400' },
-  { label: 'Pipeline Groups', value: `${Object.keys(EY_AGENT_GROUPS).length}`, icon: 'Zap', color: 'text-purple-400' },
+  { label: 'Pipeline Groups', value: `${Object.keys(ET_AGENT_GROUPS).length}`, icon: 'Zap', color: 'text-purple-400' },
 ];
 
 const WORKFLOW_STEPS = [
   { step: 1, title: 'Query Input', desc: 'User enters a drug name, disease area, or natural-language query' },
   { step: 2, title: 'Query Understanding', desc: 'NLP classifier determines intent, extracts entities & complexity' },
-  { step: 3, title: 'Agent Orchestration', desc: 'LangGraph routes to relevant EY worker groups in parallel' },
+  { step: 3, title: 'Agent Orchestration', desc: 'LangGraph routes to relevant ET worker groups in parallel' },
   { step: 4, title: 'Data Collection', desc: 'Agents query 15+ external APIs, internal KB, and uploaded files' },
   { step: 5, title: 'Evidence Synthesis', desc: 'Raw data is normalized, deduplicated, and cross-referenced' },
   { step: 6, title: '4D Scoring', desc: 'Composite score computed across 4 weighted dimensions' },
@@ -51,12 +51,12 @@ const TECH_STACK = {
     { name: 'React Router', desc: 'Client routing' },
   ],
   backend: [
-    { name: 'FastAPI', desc: 'Async Python API' },
+    { name: 'FastAPI', desc: 'Async Python API (single unified host)' },
     { name: 'LangGraph', desc: 'Agent orchestration' },
     { name: 'LangChain', desc: 'LLM framework' },
-    { name: 'Redis', desc: 'Caching layer' },
-    { name: 'Gemini / GPT', desc: 'LLM providers' },
-    { name: 'ChromaDB', desc: 'Vector store' },
+    { name: 'Disk cache', desc: 'JSON under data/cache (no Redis in this repo)' },
+    { name: 'Gemini / Groq', desc: 'LLM providers (configurable)' },
+    { name: 'ChromaDB', desc: 'Vector store (RAG)' },
   ],
 };
 
@@ -148,7 +148,7 @@ const Architecture: React.FC = () => {
       <div>
         <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
           <Cpu className="w-5 h-5 text-blue-400" />
-          EY Agent Groups
+          ET Agent Groups
         </h2>
         <motion.div
           variants={stagger}
@@ -156,7 +156,7 @@ const Architecture: React.FC = () => {
           animate="animate"
           className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
         >
-          {Object.entries(EY_AGENT_GROUPS).map(([key, group]) => (
+          {Object.entries(ET_AGENT_GROUPS).map(([key, group]) => (
             <motion.div key={key} variants={fadeUp}>
               <Card hover className="h-full">
                 <div className="flex items-center gap-3 mb-3">

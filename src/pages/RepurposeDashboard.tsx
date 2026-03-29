@@ -9,7 +9,7 @@ import Card from '../components/common/Card';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
 import useAppStore from '../store';
-import { EY_AGENT_GROUPS, ROUTES } from '../utils/constants';
+import { ET_AGENT_GROUPS, ROUTES } from '../utils/constants';
 import { formatTimeAgo } from '../utils/formatters';
 
 const ICON_MAP: Record<string, React.ReactNode> = {
@@ -210,7 +210,7 @@ const RepurposeDashboard: React.FC = () => {
           animate="animate"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"
         >
-          {Object.entries(EY_AGENT_GROUPS).map(([key, group]) => (
+          {Object.entries(ET_AGENT_GROUPS).map(([key, group]) => (
             <motion.div key={key} variants={fadeUp}>
               <Card hover className="h-full">
                 <div className="flex items-center gap-3 mb-2">
